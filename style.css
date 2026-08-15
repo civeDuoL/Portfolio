@@ -15,3 +15,6 @@
 .logo-placeholder img,.portrait-placeholder img,.work-image img{width:100%;height:100%;display:block;object-fit:cover}
 .logo-placeholder img,.portrait-placeholder img{border-radius:inherit}
 .contact-links span{cursor:default}
+.wechat-contact{position:relative}
+.wechat-qrcode{position:absolute;left:50%;bottom:calc(100% + 14px);width:150px;height:150px;padding:10px;border-radius:18px;background:#fff;border:2px solid #64dfcf;box-shadow:0 16px 38px rgba(28,138,126,.18);opacity:0;visibility:hidden;transform:translate(-50%,8px);transition:opacity .22s ease,transform .22s ease,visibility .22s ease;pointer-events:none;z-index:20}
+.wechat-contact:hover .wechat-qrcode{opacity:1;visibility:visible;transform:translate(-50%,0)}
