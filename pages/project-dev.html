@@ -5,7 +5,7 @@
 		<meta charset="UTF-8">
 			<meta name="viewport" content="width=device-width, initial-scale=1.0">
 				<title>项目开发｜卢鸿宇</title>
-				<link rel="stylesheet" href="style.css">
+				<link rel="stylesheet" href="../style.css">
 	</head>
 
 	<body>
@@ -31,18 +31,37 @@
 
 				<!-- 项目 01 -->
 				<article class="work-card">
-					<div class="work-image game contain-image">
-						<img
-							src="images/project-01/bbhf.svg"
-							alt="幸福肥拜拜运动打卡小程序展示图"
-                    >
+					<div class="work-image game contain-image project-gallery" data-project-gallery>
+						<div class="project-gallery__track">
+							<figure class="project-gallery__slide">
+								<img
+									src="../images/project-01/bbhf-01.svg"
+									alt="幸福肥拜拜运动打卡小程序展示图 01"
+									draggable="false"
+								>
+							</figure>
+							<figure class="project-gallery__slide">
+								<img
+									src="../images/project-01/bbhf-02.svg"
+									alt="幸福肥拜拜运动打卡小程序展示图 02"
+									draggable="false"
+								>
+							</figure>
 						</div>
+						<button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
+						<button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
+						<div class="project-gallery__dots" aria-label="项目展示图片位置">
+							<span class="project-gallery__dot active" aria-label="当前为第 1 张图片"></span>
+							<span class="project-gallery__dot" aria-label="第 2 张图片"></span>
+						</div>
+					</div>
 
 					<div class="work-info">
 						<span class="work-index">
 							01 / MINI PROGRAM
 						</span>
-						<h2>“幸福肥拜拜”运动打卡小程序</h2>
+						<h2>
+							<dd>“幸福肥拜拜”<br>运动打卡小程序</dd></h2>
 						<div class="work-detail">
 							<h3>项目介绍</h3>
 							<p>
@@ -74,7 +93,7 @@
 
 					<div class="work-image game alt">
 						<img
-							src="images/game-project-02.svg"
+							src="../images/game-project-02.svg"
 							alt="游戏项目二展示图"
                     >
 						</div>
@@ -118,6 +137,7 @@
 
 		</main>
 
+		<script src="../project-gallery.js"></script>
 	</body>
 
 </html>
