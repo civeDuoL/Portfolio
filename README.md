@@ -25,10 +25,10 @@ portfolio/
 - `logo.svg`：首页展示的个人 Logo 占位图。
 - `profile.svg`：关于我页面展示的个人头像占位图。
 - `qrcode.svg`：关于我页面中微信号悬停显示的微信二维码。
-- `audio-project-01.svg`、`audio-project-02.svg`：音频技术科研页面的项目展示图。
-- `game-project-02.svg`：项目开发页面第二个占位项目的展示图。
+- `audio-project-01.svg`、`audio-project-02.svg`：音频技术科研项目展示图。
 - `music-project-01.svg`、`music-project-02.svg`：音乐制作页面的作品展示图。
 - `project-01/`：第 1 个项目的专属素材文件夹，目前包含“幸福肥拜拜”小程序的展示图。
+- `project-02/`：第 2 个项目的专属素材文件夹，目前包含“日织”PC 端项目的任务页、每日安排、记录页、个人页、设置页展示图。
 
 ## pages 文件夹
 
@@ -36,10 +36,11 @@ portfolio/
 
 当前页面说明：
 
-- `portfolio.html`：作品集入口页，用于选择“音频技术科研”“项目开发”“音乐制作”等展示方向。
-- `tech-rsch.html`：音频技术科研作品展示页，用于展示科研类项目。
-- `project-dev.html`：项目开发作品展示页，用于展示小程序、网站、工具、应用或互动系统等开发项目。
-- `music.html`：音乐制作作品展示页，用于展示音乐作品与制作经历。
+- `portfolio.html`：作品集索引页，以类似视频站卡片墙的形式展示所有项目，并保留“音频技术科研”“项目开发”“音乐制作”等项目标签。
+- `project-audio-01.html`、`project-audio-02.html`：音频技术科研项目详情页。
+- `project-bbhf.html`： “幸福肥拜拜”运动打卡小程序详情页。
+- `project-rizhi.html`： “日织”PC 端项目详情页。
+- `project-music-01.html`、`project-music-02.html`：音乐制作项目详情页。
 - `about.html`：关于我页面，用于展示个人简介、教育经历、主要能力和联系方式。
 
 ## templates 文件夹
@@ -54,5 +55,6 @@ portfolio/
 
 ## 全站共享文件
 
-- `style.css`：全站样式文件，包括导航、首页、作品集页面、关于我页面和项目展示组件样式。
+- `style.css`：全站样式文件，包括导航、首页、作品集卡片墙、项目详情页、关于我页面和项目展示组件样式。
 - `project-gallery.js`：项目展示图片轮播的共享交互脚本。需要轮播效果的页面应在 `</body>` 前引用它。
+- `page-back.js`：项目详情页“返回上一页”按钮的共享脚本。

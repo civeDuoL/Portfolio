@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日织｜卢鸿宇作品集</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html">LHY<span>.</span></a>
+    <nav class="site-nav"><a href="../index.html">首页</a><a class="active" href="portfolio.html">作品集</a><a href="about.html">关于我</a></nav>
+  </header>
+  <main class="detail-main">
+    <button class="back-button" type="button" onclick="goBackToPortfolio()">← 返回上一页</button>
+    <article class="work-card detail-card">
+      <div class="work-image game alt contain-image project-gallery" data-project-gallery>
+        <div class="project-gallery__track">
+          <figure class="project-gallery__slide"><img src="../images/project-02/任务页.svg" alt="日织 PC 端项目任务页展示图" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="../images/project-02/每日安排.svg" alt="日织 PC 端项目每日安排展示图" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="../images/project-02/记录页.svg" alt="日织 PC 端项目记录页展示图" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="../images/project-02/个人页.svg" alt="日织 PC 端项目个人页展示图" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="../images/project-02/设置页.svg" alt="日织 PC 端项目设置页展示图" draggable="false"></figure>
+        </div>
+        <button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
+        <button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
+        <div class="project-gallery__dots" aria-label="项目展示图片位置">
+          <span class="project-gallery__dot active" aria-label="当前为第 1 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 2 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 3 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 4 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 5 张图片"></span>
+        </div>
+      </div>
+      <div class="work-info">
+        <span class="work-index">项目开发 / DEVELOPMENT PROJECT</span>
+        <h1>“日织”PC 端项目</h1>
+        <div class="work-detail"><h3>项目介绍</h3><p>“日织”是一个面向个人计划管理与日程整理的 PC 端项目，围绕任务记录、信息整理和日常规划场景，探索更清晰、高效的个人管理体验。</p></div>
+        <div class="work-detail"><h3>项目成就</h3><p>完成 PC 端页面展示与核心交互设计，并将项目代码整理开源，积累了从产品构思、界面实现到项目发布的完整开发实践。</p></div>
+        <a class="project-link" href="https://github.com/LouDev1c/rizhi-pc" target="_blank" rel="noopener noreferrer">查看项目链接 <span>↗</span></a>
+      </div>
+    </article>
+  </main>
+  <script src="../project-gallery.js"></script>
+  <script src="../page-back.js"></script>
+</body>
+</html>

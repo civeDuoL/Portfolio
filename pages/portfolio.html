@@ -1,23 +1,82 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>作品集｜卢鸿宇</title><link rel="stylesheet" href="../style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>作品集｜卢鸿宇</title>
+  <link rel="stylesheet" href="../style.css">
 </head>
-<body class="fixed-page">
+<body>
   <header class="site-header">
     <a class="brand" href="../index.html">LHY<span>.</span></a>
-    <nav class="site-nav" aria-label="主导航"><a href="../index.html">首页</a><a class="active" href="portfolio.html">作品集</a><a href="about.html">关于我</a></nav>
+    <nav class="site-nav" aria-label="主导航">
+      <a href="../index.html">首页</a>
+      <a class="active" href="portfolio.html">作品集</a>
+      <a href="about.html">关于我</a>
+    </nav>
   </header>
-  <main class="choice-main">
-    <section class="choice-panel">
-      <p class="eyebrow">SELECT A FIELD</p>
-      <h1>请选择您关注的方面</h1>
-      <p class="choice-intro">从科研、项目与兴趣三个方向，了解我的实践与探索。</p>
-      <div class="choice-grid">
-        <a class="choice-card" href="tech-rsch.html"><span class="choice-number">01</span><strong>音频技术科研</strong><span class="arrow">↗</span></a>
-        <a class="choice-card" href="project-dev.html"><span class="choice-number">02</span><strong>项目开发</strong><span class="arrow">↗</span></a>
-        <a class="choice-card" href="music.html"><span class="choice-number">03</span><strong>音乐制作</strong><span class="arrow">↗</span></a>
+
+  <main class="portfolio-main">
+    <section class="portfolio-heading">
+      <p class="eyebrow">PORTFOLIO LIBRARY</p>
+      <h1>作品集</h1>
+      <p>按项目标签浏览作品，点击卡片查看完整详情。</p>
+    </section>
+
+    <section class="project-section" aria-labelledby="tag-audio">
+      <div class="section-title-row">
+        <h2 id="tag-audio">音频技术科研</h2>
+        <span>Audio Technology</span>
+      </div>
+      <div class="project-grid">
+        <a class="project-card" href="project-audio-01.html">
+          <div class="project-thumb"><img src="../images/audio-project-01.svg" alt="音频科研项目名称展示图"></div>
+          <span class="project-tag">音频技术科研</span>
+          <h3>音频科研项目名称</h3>
+        </a>
+        <a class="project-card" href="project-audio-02.html">
+          <div class="project-thumb"><img src="../images/audio-project-02.svg" alt="下一项音频科研项目展示图"></div>
+          <span class="project-tag">音频技术科研</span>
+          <h3>下一项音频科研项目</h3>
+        </a>
+      </div>
+    </section>
+
+    <section class="project-section" aria-labelledby="tag-development">
+      <div class="section-title-row">
+        <h2 id="tag-development">项目开发</h2>
+        <span>Project Development</span>
+      </div>
+      <div class="project-grid">
+        <a class="project-card" href="project-bbhf.html">
+          <div class="project-thumb"><img src="../images/project-01/bbhf-01.svg" alt="幸福肥拜拜运动打卡小程序展示图"></div>
+          <span class="project-tag">项目开发</span>
+          <h3>“幸福肥拜拜”运动打卡小程序</h3>
+        </a>
+        <a class="project-card" href="project-rizhi.html">
+          <div class="project-thumb"><img src="../images/project-02/任务页.svg" alt="日织 PC 端项目展示图"></div>
+          <span class="project-tag">项目开发</span>
+          <h3>“日织”PC 端项目</h3>
+        </a>
+      </div>
+    </section>
+
+    <section class="project-section" aria-labelledby="tag-music">
+      <div class="section-title-row">
+        <h2 id="tag-music">音乐制作</h2>
+        <span>Music Production</span>
+      </div>
+      <div class="project-grid">
+        <a class="project-card" href="project-music-01.html">
+          <div class="project-thumb"><img src="../images/music-project-01.svg" alt="音乐作品名称展示图"></div>
+          <span class="project-tag">音乐制作</span>
+          <h3>音乐作品名称</h3>
+        </a>
+        <a class="project-card" href="project-music-02.html">
+          <div class="project-thumb"><img src="../images/music-project-02.svg" alt="下一项音乐作品展示图"></div>
+          <span class="project-tag">音乐制作</span>
+          <h3>下一项音乐作品</h3>
+        </a>
       </div>
     </section>
   </main>

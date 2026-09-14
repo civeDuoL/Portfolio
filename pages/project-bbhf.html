@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>幸福肥拜拜｜卢鸿宇作品集</title>
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html">LHY<span>.</span></a>
+    <nav class="site-nav"><a href="../index.html">首页</a><a class="active" href="portfolio.html">作品集</a><a href="about.html">关于我</a></nav>
+  </header>
+  <main class="detail-main">
+    <button class="back-button" type="button" onclick="goBackToPortfolio()">← 返回上一页</button>
+    <article class="work-card detail-card">
+      <div class="work-image game contain-image project-gallery" data-project-gallery>
+        <div class="project-gallery__track">
+          <figure class="project-gallery__slide"><img src="../images/project-01/bbhf-01.svg" alt="幸福肥拜拜运动打卡小程序展示图 01" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="../images/project-01/bbhf-02.svg" alt="幸福肥拜拜运动打卡小程序展示图 02" draggable="false"></figure>
+        </div>
+        <button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
+        <button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
+        <div class="project-gallery__dots" aria-label="项目展示图片位置">
+          <span class="project-gallery__dot active" aria-label="当前为第 1 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 2 张图片"></span>
+        </div>
+      </div>
+      <div class="work-info">
+        <span class="work-index">项目开发 / MINI PROGRAM</span>
+        <h1>“幸福肥拜拜”运动打卡小程序</h1>
+        <div class="work-detail"><h3>项目介绍</h3><p>“幸福肥拜拜”是一款基于微信开发者工具与 CloudBase 开发，使用 JavaScript 编写，面向情侣和家庭成员的微信运动陪伴小程序。</p></div>
+        <div class="work-detail"><h3>项目成就</h3><p>围绕运动打卡、陪伴监督与亲密关系互动场景进行产品设计，完成从小程序功能实现到云开发能力接入的完整开发流程。</p></div>
+        <a class="project-link" href="https://github.com/LouDev1c/ByeByeHappinessFat" target="_blank" rel="noopener noreferrer">查看项目链接 <span>↗</span></a>
+      </div>
+    </article>
+  </main>
+  <script src="../project-gallery.js"></script>
+  <script src="../page-back.js"></script>
+</body>
+</html>
