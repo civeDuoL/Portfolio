@@ -1,6 +1,6 @@
 # 卢鸿宇个人作品集网站
 
-这是一个用于个人作品集展示的静态网站项目。网站页面统一放在 `pages/` 中，图片素材统一放在 `images/` 中，可复用页面结构和组件模板放在 `templates/` 中。
+这是一个用于个人作品集展示的静态单页网站项目。首页、作品集、关于我和项目详情视图统一放在 `index.html` 中，通过 Hash 路由即时切换；图片素材统一放在 `images/` 中，可复用组件模板放在 `templates/` 中。
 
 当前网站入口页面为根目录下的 `index.html`。
 
@@ -32,16 +32,12 @@ portfolio/
 
 ## pages 文件夹
 
-`pages/` 用于存放除首页以外的其它可访问网页。首页保留在根目录 `index.html`，从首页跳转到其它页面时使用 `pages/xx.html`。
+`pages/` 保留旧网址的兼容入口。访问旧 HTML 地址时会自动跳转到 `index.html` 中对应的单页视图，避免已有收藏或外部链接失效。
 
 当前页面说明：
 
-- `portfolio.html`：作品集索引页，以类似视频站卡片墙的形式展示所有项目，并保留“音频技术科研”“项目开发”“音乐制作”等项目标签。
-- `project-audio-01.html`、`project-audio-02.html`：音频技术科研项目详情页。
-- `project-bbhf.html`： “幸福肥拜拜”运动打卡小程序详情页。
-- `project-rizhi.html`： “日织”PC 端项目详情页。
-- `project-music-01.html`、`project-music-02.html`：音乐制作项目详情页。
-- `about.html`：关于我页面，用于展示个人简介、教育经历、主要能力和联系方式。
+- `portfolio.html`：兼容跳转至 `index.html#/portfolio`。
+- 其它 HTML：分别跳转至对应的项目详情或关于我视图。
 
 ## templates 文件夹
 
@@ -57,5 +53,4 @@ portfolio/
 
 - `style.css`：全站样式文件，包括导航、首页、作品集卡片墙、项目详情页、关于我页面和项目展示组件样式。
 - `project-gallery.js`：项目展示图片轮播的共享交互脚本。需要轮播效果的页面应在 `</body>` 前引用它。
-- `page-back.js`：项目详情页“返回上一页”按钮的共享脚本。
-- `page-transition.js`：全站共享的页面切换脚本，为站内跳转提供淡出与位移动画，并自动适配系统的“减少动态效果”设置。
+- `page-transition.js`：全站单页路由脚本，负责视图切换、浏览器前进/后退、页面标题和导航状态。

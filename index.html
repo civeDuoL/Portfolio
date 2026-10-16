@@ -9,15 +9,15 @@
 </head>
 <body class="fixed-page">
   <header class="site-header">
-    <a class="brand" href="index.html" aria-label="返回首页">LHY<span>.</span></a>
+    <a class="brand" href="#/" aria-label="返回首页">LHY<span>.</span></a>
     <nav class="site-nav" aria-label="主导航">
-      <a class="active" href="index.html">首页</a>
-      <a href="pages/portfolio.html">作品集</a>
-      <a href="pages/about.html">关于我</a>
+      <a class="active" href="#/" data-nav="home">首页</a>
+      <a href="#/portfolio" data-nav="portfolio">作品集</a>
+      <a href="#/about" data-nav="about">关于我</a>
     </nav>
   </header>
 
-  <main class="home-main">
+  <main class="spa-view home-main is-active" data-route="home" tabindex="-1">
     <p class="site-notice"><span></span> SOUND · AI · CREATIVE TECHNOLOGY</p>
     <section class="hero" aria-labelledby="home-title">
       <div class="logo-placeholder">
@@ -31,8 +31,8 @@
         <h1 id="home-title">让技术有节奏，<br><em>让创意被听见。</em></h1>
         <p class="hero-intro">你好，我是卢鸿宇。南方科技大学 2028 届硕士生，关注声音、AI 技术与互动体验之间的连接。</p>
         <div class="hero-actions">
-          <a class="primary-action" href="pages/portfolio.html">浏览作品 <span>↗</span></a>
-          <a class="text-action" href="pages/about.html">了解我 <span>→</span></a>
+          <a class="primary-action" href="#/portfolio">浏览作品 <span>↗</span></a>
+          <a class="text-action" href="#/about">了解我 <span>→</span></a>
         </div>
         <ul class="hero-tags" aria-label="关注方向">
           <li>Audio Research</li>
@@ -42,6 +42,213 @@
       </div>
     </section>
   </main>
+
+  <main class="spa-view portfolio-main" data-route="portfolio" tabindex="-1" hidden>
+    <section class="portfolio-heading">
+      <p class="eyebrow">PORTFOLIO LIBRARY</p>
+      <h1>作品集</h1>
+      <p>按项目标签浏览作品，点击卡片查看完整详情。</p>
+    </section>
+
+    <section class="project-section" aria-labelledby="tag-audio">
+      <div class="section-title-row">
+        <h2 id="tag-audio">音频技术科研</h2>
+        <span>Audio Technology</span>
+      </div>
+      <div class="project-grid">
+        <a class="project-card" href="#/project-audio-01">
+          <div class="project-thumb"><img src="images/audio-project-01.svg" alt="音频科研项目名称展示图"></div>
+          <span class="project-tag">音频技术科研</span>
+          <h3>音频科研项目名称</h3>
+        </a>
+        <a class="project-card" href="#/project-audio-02">
+          <div class="project-thumb"><img src="images/audio-project-02.svg" alt="下一项音频科研项目展示图"></div>
+          <span class="project-tag">音频技术科研</span>
+          <h3>下一项音频科研项目</h3>
+        </a>
+      </div>
+    </section>
+
+    <section class="project-section" aria-labelledby="tag-development">
+      <div class="section-title-row">
+        <h2 id="tag-development">项目开发</h2>
+        <span>Project Development</span>
+      </div>
+      <div class="project-grid">
+        <a class="project-card" href="#/project-bbhf">
+          <div class="project-thumb"><img src="images/project-01/bbhf-01.svg" alt="幸福肥拜拜运动打卡小程序展示图"></div>
+          <span class="project-tag">项目开发</span>
+          <h3>“幸福肥拜拜”运动打卡小程序</h3>
+        </a>
+        <a class="project-card" href="#/project-rizhi">
+          <div class="project-thumb"><img src="images/project-02/任务页.svg" alt="日织 PC 端项目展示图"></div>
+          <span class="project-tag">项目开发</span>
+          <h3>“日织”PC 端项目</h3>
+        </a>
+      </div>
+    </section>
+
+    <section class="project-section" aria-labelledby="tag-music">
+      <div class="section-title-row">
+        <h2 id="tag-music">音乐制作</h2>
+        <span>Music Production</span>
+      </div>
+      <div class="project-grid">
+        <a class="project-card" href="#/project-music-01">
+          <div class="project-thumb"><img src="images/music-project-01.svg" alt="音乐作品名称展示图"></div>
+          <span class="project-tag">音乐制作</span>
+          <h3>音乐作品名称</h3>
+        </a>
+        <a class="project-card" href="#/project-music-02">
+          <div class="project-thumb"><img src="images/music-project-02.svg" alt="下一项音乐作品展示图"></div>
+          <span class="project-tag">音乐制作</span>
+          <h3>下一项音乐作品</h3>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <main class="spa-view about-main" data-route="about" tabindex="-1" hidden>
+    <section class="about-layout">
+      <div class="about-content">
+        <p class="eyebrow">ABOUT ME</p>
+        <h1>你好，我是卢鸿宇。</h1>
+        <p class="about-lead">我关注声音、技术与互动体验之间的连接，持续探索如何用工程能力与创作思维，让想法成为真实而动人的作品。</p>
+        <dl class="profile-list">
+          <div><dt>院校</dt><dd>南方科技大学 · 电子与电气工程系</dd></div>
+          <div><dt>学历</dt><dd>硕士在读</dd></div>
+          <div><dt>教育经历</dt><dd>2025-2028 硕士 南方科技大学 电子科学与技术<br>2021-2025 本科 南方科技大学 信息工程</dd></div>
+          <div><dt>主要成就</dt><dd>本科参加“挑战杯”、“互联网+”比赛，获两次校级优胜奖与一次校级三等奖。<br>2025年 硕士入学一等奖</dd></div>
+        </dl>
+        <div class="contact-block">
+          <h2>联系方式</h2>
+          <div class="contact-links">
+            <span>手机号：13293078065</span>
+            <span>邮箱：1021382129@qq.com</span>
+            <span class="wechat-contact">微信号（点击查看二维码）：A13293078065<img class="wechat-qrcode" src="images/qrcode.svg" alt="微信二维码"></span>
+          </div>
+        </div>
+      </div>
+      <div class="portrait-wrap">
+        <div class="portrait-placeholder"><img src="images/profile.svg" alt="卢鸿宇个人头像"></div>
+        <p>LU HONGYU / 卢鸿宇</p>
+      </div>
+    </section>
+  </main>
+
+  <main class="spa-view detail-main" data-route="project-audio-01" tabindex="-1" hidden>
+    <button class="back-button" type="button" data-back>← 返回上一页</button>
+    <article class="work-card detail-card">
+      <div class="work-image"><img src="images/audio-project-01.svg" alt="音频科研项目一展示图"></div>
+      <div class="work-info">
+        <span class="work-index">音频技术科研 / AUDIO RESEARCH</span>
+        <h1>音频科研项目名称</h1>
+        <div class="work-detail"><h3>项目介绍</h3><p>在此介绍研究背景、核心问题、技术路线，以及你在项目中承担的工作。</p></div>
+        <div class="work-detail"><h3>项目成就</h3><p>在此填写论文、专利、指标提升、竞赛奖项或项目落地成果。</p></div>
+        <a class="project-link" href="#/portfolio">返回作品集 <span>↗</span></a>
+      </div>
+    </article>
+  </main>
+
+  <main class="spa-view detail-main" data-route="project-audio-02" tabindex="-1" hidden>
+    <button class="back-button" type="button" data-back>← 返回上一页</button>
+    <article class="work-card detail-card">
+      <div class="work-image alt"><img src="images/audio-project-02.svg" alt="音频科研项目二展示图"></div>
+      <div class="work-info">
+        <span class="work-index">音频技术科研 / AUDIO RESEARCH</span>
+        <h1>下一项音频科研项目</h1>
+        <div class="work-detail"><h3>项目介绍</h3><p>为后续作品预留的内容位置，可根据需要继续复制项目模块。</p></div>
+        <div class="work-detail"><h3>项目成就</h3><p>补充具有量化信息的成果，让项目价值更加清晰。</p></div>
+        <a class="project-link" href="#/portfolio">返回作品集 <span>↗</span></a>
+      </div>
+    </article>
+  </main>
+
+  <main class="spa-view detail-main" data-route="project-bbhf" tabindex="-1" hidden>
+    <button class="back-button" type="button" data-back>← 返回上一页</button>
+    <article class="work-card detail-card">
+      <div class="work-image game contain-image project-gallery" data-project-gallery>
+        <div class="project-gallery__track">
+          <figure class="project-gallery__slide"><img src="images/project-01/bbhf-01.svg" alt="幸福肥拜拜运动打卡小程序展示图 01" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="images/project-01/bbhf-02.svg" alt="幸福肥拜拜运动打卡小程序展示图 02" draggable="false"></figure>
+        </div>
+        <button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
+        <button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
+        <div class="project-gallery__dots" aria-label="项目展示图片位置">
+          <span class="project-gallery__dot active" aria-label="当前为第 1 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 2 张图片"></span>
+        </div>
+      </div>
+      <div class="work-info">
+        <span class="work-index">项目开发 / MINI PROGRAM</span>
+        <h1>“幸福肥拜拜”运动打卡小程序</h1>
+        <div class="work-detail"><h3>项目介绍</h3><p>“幸福肥拜拜”是一款基于微信开发者工具与 CloudBase 开发，使用 JavaScript 编写，面向情侣和家庭成员的微信运动陪伴小程序。</p></div>
+        <div class="work-detail"><h3>项目成就</h3><p>围绕运动打卡、陪伴监督与亲密关系互动场景进行产品设计，完成从小程序功能实现到云开发能力接入的完整开发流程。</p></div>
+        <a class="project-link" href="https://github.com/LouDev1c/ByeByeHappinessFat" target="_blank" rel="noopener noreferrer">查看项目链接 <span>↗</span></a>
+      </div>
+    </article>
+  </main>
+
+  <main class="spa-view detail-main" data-route="project-rizhi" tabindex="-1" hidden>
+    <button class="back-button" type="button" data-back>← 返回上一页</button>
+    <article class="work-card detail-card">
+      <div class="work-image game alt contain-image project-gallery" data-project-gallery>
+        <div class="project-gallery__track">
+          <figure class="project-gallery__slide"><img src="images/project-02/任务页.svg" alt="日织 PC 端项目任务页展示图" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="images/project-02/每日安排.svg" alt="日织 PC 端项目每日安排展示图" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="images/project-02/记录页.svg" alt="日织 PC 端项目记录页展示图" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="images/project-02/个人页.svg" alt="日织 PC 端项目个人页展示图" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="images/project-02/设置页.svg" alt="日织 PC 端项目设置页展示图" draggable="false"></figure>
+        </div>
+        <button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
+        <button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
+        <div class="project-gallery__dots" aria-label="项目展示图片位置">
+          <span class="project-gallery__dot active" aria-label="当前为第 1 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 2 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 3 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 4 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 5 张图片"></span>
+        </div>
+      </div>
+      <div class="work-info">
+        <span class="work-index">项目开发 / DEVELOPMENT PROJECT</span>
+        <h1>“日织”PC 端项目</h1>
+        <div class="work-detail"><h3>项目介绍</h3><p>“日织”是一个面向个人计划管理与日程整理的 PC 端项目，围绕任务记录、信息整理和日常规划场景，探索更清晰、高效的个人管理体验。</p></div>
+        <div class="work-detail"><h3>项目成就</h3><p>完成 PC 端页面展示与核心交互设计，并将项目代码整理开源，积累了从产品构思、界面实现到项目发布的完整开发实践。</p></div>
+        <a class="project-link" href="https://github.com/LouDev1c/rizhi-pc" target="_blank" rel="noopener noreferrer">查看项目链接 <span>↗</span></a>
+      </div>
+    </article>
+  </main>
+
+  <main class="spa-view detail-main" data-route="project-music-01" tabindex="-1" hidden>
+    <button class="back-button" type="button" data-back>← 返回上一页</button>
+    <article class="work-card detail-card">
+      <div class="work-image music"><img src="images/music-project-01.svg" alt="音乐作品一展示图"></div>
+      <div class="work-info">
+        <span class="work-index">音乐制作 / MUSIC WORK</span>
+        <h1>音乐作品名称</h1>
+        <div class="work-detail"><h3>项目介绍</h3><p>在此介绍作品风格、创作概念、制作流程，以及使用的软件或乐器。</p></div>
+        <div class="work-detail"><h3>项目成就</h3><p>填写发行平台、播放数据、合作经历、演出或入选情况。</p></div>
+        <a class="project-link" href="#/portfolio">返回作品集 <span>↗</span></a>
+      </div>
+    </article>
+  </main>
+
+  <main class="spa-view detail-main" data-route="project-music-02" tabindex="-1" hidden>
+    <button class="back-button" type="button" data-back>← 返回上一页</button>
+    <article class="work-card detail-card">
+      <div class="work-image music alt"><img src="images/music-project-02.svg" alt="音乐作品二展示图"></div>
+      <div class="work-info">
+        <span class="work-index">音乐制作 / MUSIC WORK</span>
+        <h1>下一项音乐作品</h1>
+        <div class="work-detail"><h3>项目介绍</h3><p>为下一首作品保留完整展示空间。</p></div>
+        <div class="work-detail"><h3>项目成就</h3><p>补充作品获得的关注、评价或你在制作中的新突破。</p></div>
+        <a class="project-link" href="#/portfolio">返回作品集 <span>↗</span></a>
+      </div>
+    </article>
+  </main>
+
+  <script src="project-gallery.js"></script>
   <script src="page-transition.js"></script>
 </body>
 </html>
