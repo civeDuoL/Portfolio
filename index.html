@@ -75,15 +75,26 @@
         <span>Project Development</span>
       </div>
       <div class="project-grid">
-        <a class="project-card" href="#/project-bbhf">
-          <div class="project-thumb"><img src="images/project-01/bbhf-01.svg" alt="幸福肥拜拜运动打卡小程序展示图"></div>
-          <span class="project-tag">项目开发</span>
-          <h3>“幸福肥拜拜”运动打卡小程序</h3>
+        <a class="project-card" href="#/project-pianote">
+          <div class="project-thumb pianote-cover pianote-cover--card" role="img" aria-label="Pianote 项目信息封面，暂无展示图">
+            <div class="pianote-cover__copy">
+              <strong>Pianote</strong>
+              <span>PIANO · MIDI · AUDIO</span>
+            </div>
+            <div class="pianote-keys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          </div>
+          <span class="project-tag">音乐交互开发</span>
+          <h3>Pianote 钢琴交互项目</h3>
         </a>
         <a class="project-card" href="#/project-rizhi">
           <div class="project-thumb"><img src="images/project-02/任务页.svg" alt="日织 PC 端项目展示图"></div>
           <span class="project-tag">项目开发</span>
           <h3>“日织”PC 端项目</h3>
+        </a>
+        <a class="project-card" href="#/project-bbhf">
+          <div class="project-thumb"><img src="images/project-01/bbhf-01.svg" alt="幸福肥拜拜微信小程序 DEMO 展示图"></div>
+          <span class="project-tag">小程序 DEMO</span>
+          <h3>“幸福肥拜拜”小程序 DEMO</h3>
         </a>
       </div>
     </section>
@@ -164,6 +175,83 @@
     </article>
   </main>
 
+  <main class="spa-view detail-main" data-route="project-pianote" tabindex="-1" hidden>
+    <button class="back-button" type="button" data-back>← 返回上一页</button>
+    <article class="pianote-case">
+      <section class="work-card detail-card rizhi-hero" aria-labelledby="pianote-title">
+        <div class="work-image pianote-cover pianote-cover--hero" role="img" aria-label="Pianote 项目信息封面，暂无产品展示图">
+          <div class="pianote-cover__signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="pianote-cover__copy">
+            <span>REAL PIANO INPUT</span>
+            <strong>Pianote</strong>
+            <small>PLAY · LISTEN · RESPOND</small>
+          </div>
+          <div class="pianote-keys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="work-info rizhi-summary">
+          <span class="work-index">音乐交互 / GODOT · C#</span>
+          <h1 id="pianote-title">Pianote</h1>
+          <p class="work-summary">一个围绕真实钢琴输入与 MIDI 谱面构建的音乐交互项目，正在打通从选曲、校准、演奏判定到结果反馈的完整体验。</p>
+          <dl class="project-facts">
+            <div><dt>项目方向</dt><dd>钢琴演奏交互</dd></div>
+            <div><dt>开发框架</dt><dd>Godot 4.6 / C#</dd></div>
+            <div><dt>界面语言</dt><dd>中文 / English</dd></div>
+          </dl>
+          <ul class="tech-stack" aria-label="Pianote 项目技术栈">
+            <li>Godot</li>
+            <li>C#</li>
+            <li>.NET 8</li>
+            <li>MIDI</li>
+            <li>Audio Capture</li>
+          </ul>
+          <a class="project-link" href="https://github.com/LouDev1c/Pianote" target="_blank" rel="noopener noreferrer">查看 GitHub 仓库 <span>↗</span></a>
+        </div>
+      </section>
+
+      <section class="case-study-section case-overview" aria-labelledby="pianote-overview-title">
+        <div class="case-heading">
+          <p class="case-kicker">01 / PROJECT IDEA</p>
+          <h2 id="pianote-overview-title">让真实演奏，<br>获得即时回应。</h2>
+        </div>
+        <div class="case-copy">
+          <p>Pianote 将标准 MIDI 文件转换为可用于演奏交互的音符时间线，并接收真实钢琴或音频转 MIDI 模块的输入。项目以低干扰的练习流程为目标，让乐谱、演奏与反馈在同一套体验中衔接起来。</p>
+          <aside class="privacy-note"><strong>IN DEVELOPMENT</strong><span>项目仍在持续开发中，目前暂不展示产品截图；本页封面仅用于传达项目方向。</span></aside>
+        </div>
+      </section>
+
+      <section class="case-study-section" aria-labelledby="pianote-features-title">
+        <div class="case-section-header">
+          <div>
+            <p class="case-kicker">02 / CORE EXPERIENCE</p>
+            <h2 id="pianote-features-title">核心体验</h2>
+          </div>
+          <p>围绕“选择曲目—准备输入—跟随演奏—查看反馈”组织一条清晰的练习路径。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card"><span>01</span><h3>曲目与谱面</h3><p>从曲目列表选择演奏内容，加载 MIDI 谱面，并将音符转换为适合钢琴交互呈现的时间线数据。</p></article>
+          <article class="feature-card"><span>02</span><h3>真实钢琴输入</h3><p>预留真实钢琴或音频转 MIDI 模块的接入链路，同时提供键盘调试输入，便于持续验证演奏逻辑。</p></article>
+          <article class="feature-card"><span>03</span><h3>即时演奏判定</h3><p>根据演奏时机给出 Perfect、Great、Good 与 Miss 判定，并同步记录连击与得分。</p></article>
+          <article class="feature-card"><span>04</span><h3>输入与声音校准</h3><p>通过麦克风采样环境声与钢琴音，辅助调整音频输入；设置中也可配置音量、分辨率、语言和谱面偏移。</p></article>
+        </div>
+      </section>
+
+      <section class="case-study-section" aria-labelledby="pianote-tech-title">
+        <div class="case-section-header">
+          <div>
+            <p class="case-kicker">03 / IMPLEMENTATION</p>
+            <h2 id="pianote-tech-title">技术实现</h2>
+          </div>
+          <p>将谱面数据处理拆成独立模块，再由 Godot 负责运行时交互与视觉呈现。</p>
+        </div>
+        <div class="implementation-list">
+          <div><span>Chart</span><h3>MIDI 谱面转换</h3><p>使用独立的 .NET 8 模块解析标准 MIDI 文件，生成包含音高、起止时间、力度、轨道与左右手信息的音符对象。</p></div>
+          <div><span>Hands</span><h3>上下文左右手分配</h3><p>把 45ms 内的音符视为和弦，并通过束搜索动态规划综合手部跨度、移动与交叉情况推断左右手。</p></div>
+          <div><span>Runtime</span><h3>可见窗口动态生成</h3><p>谱面载入后保存在内存中，运行时只生成前方可见时间窗口内的音符条，控制长曲目的场景开销。</p></div>
+        </div>
+      </section>
+    </article>
+  </main>
+
   <main class="spa-view detail-main" data-route="project-bbhf" tabindex="-1" hidden>
     <button class="back-button" type="button" data-back>← 返回上一页</button>
     <article class="work-card detail-card">
@@ -180,43 +268,109 @@
         </div>
       </div>
       <div class="work-info">
-        <span class="work-index">项目开发 / MINI PROGRAM</span>
-        <h1>“幸福肥拜拜”运动打卡小程序</h1>
-        <div class="work-detail"><h3>项目介绍</h3><p>“幸福肥拜拜”是一款基于微信开发者工具与 CloudBase 开发，使用 JavaScript 编写，面向情侣和家庭成员的微信运动陪伴小程序。</p></div>
-        <div class="work-detail"><h3>项目成就</h3><p>围绕运动打卡、陪伴监督与亲密关系互动场景进行产品设计，完成从小程序功能实现到云开发能力接入的完整开发流程。</p></div>
-        <a class="project-link" href="https://github.com/LouDev1c/ByeByeHappinessFat" target="_blank" rel="noopener noreferrer">查看项目链接 <span>↗</span></a>
+        <span class="work-index">流程验证 DEMO / WECHAT MINI PROGRAM</span>
+        <h1>“幸福肥拜拜”小程序 DEMO</h1>
+        <div class="work-detail"><h3>项目定位</h3><p>这是一个用于验证微信小程序开发全流程的练习型 DEMO，以情侣和家庭成员的运动打卡场景为载体，完成页面、交互与云端数据链路的实践。</p></div>
+        <div class="work-detail"><h3>能力验证</h3><p>通过这个 DEMO，我熟悉了从需求拆解、界面设计与组件开发，到真机调试、云函数与数据库处理、服务器及云环境配置，再到提审上线准备的完整路径，能够快速进入小程序相关岗位的实际工作流程。</p></div>
+        <ul class="tech-stack" aria-label="幸福肥拜拜项目技术栈">
+          <li>微信开发者工具</li>
+          <li>JavaScript</li>
+          <li>CloudBase</li>
+          <li>云函数</li>
+          <li>云数据库</li>
+        </ul>
+        <a class="project-link" href="https://github.com/LouDev1c/ByeByeHappinessFat" target="_blank" rel="noopener noreferrer">查看 DEMO 源码 <span>↗</span></a>
       </div>
     </article>
   </main>
 
   <main class="spa-view detail-main" data-route="project-rizhi" tabindex="-1" hidden>
     <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="work-card detail-card">
-      <div class="work-image game alt contain-image project-gallery" data-project-gallery>
-        <div class="project-gallery__track">
-          <figure class="project-gallery__slide"><img src="images/project-02/任务页.svg" alt="日织 PC 端项目任务页展示图" draggable="false"></figure>
-          <figure class="project-gallery__slide"><img src="images/project-02/每日安排.svg" alt="日织 PC 端项目每日安排展示图" draggable="false"></figure>
-          <figure class="project-gallery__slide"><img src="images/project-02/记录页.svg" alt="日织 PC 端项目记录页展示图" draggable="false"></figure>
-          <figure class="project-gallery__slide"><img src="images/project-02/个人页.svg" alt="日织 PC 端项目个人页展示图" draggable="false"></figure>
-          <figure class="project-gallery__slide"><img src="images/project-02/设置页.svg" alt="日织 PC 端项目设置页展示图" draggable="false"></figure>
+    <article class="rizhi-case">
+      <section class="work-card detail-card rizhi-hero" aria-labelledby="rizhi-title">
+        <div class="work-image game alt contain-image project-gallery" data-project-gallery>
+          <div class="project-gallery__track">
+            <figure class="project-gallery__slide" data-caption="任务页 · 按日期查看、编辑与完成当天任务"><img src="images/project-02/任务页.svg" alt="日织任务页：按日期管理当天任务" draggable="false"></figure>
+            <figure class="project-gallery__slide" data-caption="每日安排 · 批量创建课表与日常计划"><img src="images/project-02/每日安排.svg" alt="日织每日安排页：批量创建课表与每日计划" draggable="false"></figure>
+            <figure class="project-gallery__slide" data-caption="记录页 · 为每天留下生活记录与复盘"><img src="images/project-02/记录页.svg" alt="日织记录页：填写每日生活记录" draggable="false"></figure>
+            <figure class="project-gallery__slide" data-caption="个人页 · 自定义课程与工作学习提醒"><img src="images/project-02/个人页.svg" alt="日织个人页：设置课程和工作学习提醒" draggable="false"></figure>
+            <figure class="project-gallery__slide" data-caption="设置页 · 管理本地数据路径与数据操作"><img src="images/project-02/设置页.svg" alt="日织设置页：管理本地数据文件与设置" draggable="false"></figure>
+          </div>
+          <button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
+          <button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
+          <div class="project-gallery__dots" aria-label="项目展示图片位置">
+            <span class="project-gallery__dot active" aria-label="当前为第 1 张图片"></span>
+            <span class="project-gallery__dot" aria-label="第 2 张图片"></span>
+            <span class="project-gallery__dot" aria-label="第 3 张图片"></span>
+            <span class="project-gallery__dot" aria-label="第 4 张图片"></span>
+            <span class="project-gallery__dot" aria-label="第 5 张图片"></span>
+          </div>
+          <p class="project-gallery__caption" aria-live="polite"></p>
         </div>
-        <button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
-        <button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
-        <div class="project-gallery__dots" aria-label="项目展示图片位置">
-          <span class="project-gallery__dot active" aria-label="当前为第 1 张图片"></span>
-          <span class="project-gallery__dot" aria-label="第 2 张图片"></span>
-          <span class="project-gallery__dot" aria-label="第 3 张图片"></span>
-          <span class="project-gallery__dot" aria-label="第 4 张图片"></span>
-          <span class="project-gallery__dot" aria-label="第 5 张图片"></span>
+        <div class="work-info rizhi-summary">
+          <span class="work-index">桌面应用 / ELECTRON APP</span>
+          <h1 id="rizhi-title">日织</h1>
+          <p class="work-summary">一款面向每日任务规划与生活记录的自律桌面软件，把一天开始前的安排、进行中的节奏提醒与结束后的记录串成轻量而完整的日常流程。</p>
+          <dl class="project-facts">
+            <div><dt>项目定位</dt><dd>自律与日常管理</dd></div>
+            <div><dt>运行平台</dt><dd>Windows 桌面端</dd></div>
+            <div><dt>数据策略</dt><dd>本地优先，不采集隐私</dd></div>
+          </dl>
+          <ul class="tech-stack" aria-label="项目技术栈">
+            <li>Electron</li>
+            <li>JavaScript</li>
+            <li>Local JSON</li>
+            <li>Tesseract.js</li>
+            <li>SheetJS</li>
+          </ul>
+          <div class="project-actions">
+            <a class="project-link" href="https://rizhi-7jb.pages.dev/" target="_blank" rel="noopener noreferrer">访问软件网站 <span>↗</span></a>
+            <a class="project-link secondary" href="https://github.com/LouDev1c/RiZhi-Windows" target="_blank" rel="noopener noreferrer">Windows GitHub 仓库 <span>↗</span></a>
+          </div>
         </div>
-      </div>
-      <div class="work-info">
-        <span class="work-index">项目开发 / DEVELOPMENT PROJECT</span>
-        <h1>“日织”PC 端项目</h1>
-        <div class="work-detail"><h3>项目介绍</h3><p>“日织”是一个面向个人计划管理与日程整理的 PC 端项目，围绕任务记录、信息整理和日常规划场景，探索更清晰、高效的个人管理体验。</p></div>
-        <div class="work-detail"><h3>项目成就</h3><p>完成 PC 端页面展示与核心交互设计，并将项目代码整理开源，积累了从产品构思、界面实现到项目发布的完整开发实践。</p></div>
-        <a class="project-link" href="https://github.com/LouDev1c/rizhi-pc" target="_blank" rel="noopener noreferrer">查看项目链接 <span>↗</span></a>
-      </div>
+      </section>
+
+      <section class="case-study-section case-overview" aria-labelledby="rizhi-overview-title">
+        <div class="case-heading">
+          <p class="case-kicker">01 / PRODUCT IDEA</p>
+          <h2 id="rizhi-overview-title">从“安排”到“复盘”，<br>把完整的一天织起来。</h2>
+        </div>
+        <div class="case-copy">
+          <p>日织从真实的日常节奏出发：早上确定今天要做什么，过程中通过提醒保持工作、学习与休息的平衡，晚上再记录实际发生的事情。界面尽量减少干扰，让任务和记录回到“今天”本身。</p>
+          <aside class="privacy-note"><strong>Local-first</strong><span>任务、记录和设置默认保存在本地文件中，软件不采集用户隐私信息。</span></aside>
+        </div>
+      </section>
+
+      <section class="case-study-section" aria-labelledby="rizhi-features-title">
+        <div class="case-section-header">
+          <div>
+            <p class="case-kicker">02 / CORE EXPERIENCE</p>
+            <h2 id="rizhi-features-title">核心体验</h2>
+          </div>
+          <p>围绕任务、记录、提醒和数据管理构成四个彼此衔接的模块。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card"><span>01</span><h3>每日任务</h3><p>按日期查看和编辑当天安排，既能快速新增单条任务，也能批量创建课表或每日计划，并支持复用前一天安排。</p></article>
+          <article class="feature-card"><span>02</span><h3>生活记录</h3><p>按日期填写每天实际发生的事情，同时支持从表格文件的记录内容或批注中导入，减少重复整理。</p></article>
+          <article class="feature-card"><span>03</span><h3>节奏提醒</h3><p>分别设置课程提醒，以及工作与学习提醒时间，让计划不只停留在清单中，也参与一天的实际节奏。</p></article>
+          <article class="feature-card"><span>04</span><h3>数据控制</h3><p>清楚展示数据与设置文件路径，可自定义数据文件夹，并为单日删除和全部重置提供二次确认。</p></article>
+        </div>
+      </section>
+
+      <section class="case-study-section" aria-labelledby="rizhi-tech-title">
+        <div class="case-section-header">
+          <div>
+            <p class="case-kicker">03 / IMPLEMENTATION</p>
+            <h2 id="rizhi-tech-title">技术实现</h2>
+          </div>
+          <p>以桌面端体验为核心，兼顾多源内容导入和可迁移的本地数据结构。</p>
+        </div>
+        <div class="implementation-list">
+          <div><span>Desktop</span><h3>Electron 桌面客户端</h3><p>基于 Electron 与 JavaScript 构建，通过 electron-builder 输出 Windows x64 安装程序。</p></div>
+          <div><span>Import</span><h3>表格、PDF 与图片解析</h3><p>引入 SheetJS、pdf-parse、Tesseract.js 与 Sharp，为课表和记录的多来源导入提供解析能力。</p></div>
+          <div><span>Storage</span><h3>按月组织的本地数据</h3><p>任务与记录按月写入 JSON 文件，设置独立保存；用户可以修改存储位置，便于归档、备份与迁移。</p></div>
+        </div>
+      </section>
     </article>
   </main>
 
