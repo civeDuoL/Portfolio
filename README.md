@@ -8,7 +8,7 @@
 
 ```text
 portfolio/
-├─ images/
+├─ images/                  # 公共素材及按项目名划分的素材目录
 ├─ pages/
 ├─ templates/
 ├─ project-gallery.js
@@ -18,17 +18,16 @@ portfolio/
 
 ## images 文件夹
 
-`images/` 用于存放网站中展示的所有图片素材，包括个人 Logo、头像、二维码、作品展示图等。
+`images/` 用于存放网站中展示的所有图片素材。项目素材按项目名或现有项目标识建立独立目录，全站通用素材统一放在 `common/` 中。
 
 当前主要内容：
 
-- `logo.svg`：首页展示的个人 Logo 占位图。
-- `profile.svg`：关于我页面展示的个人头像占位图。
-- `qrcode.svg`：关于我页面中微信号悬停显示的微信二维码。
-- `audio-project-01.svg`、`audio-project-02.svg`：音频技术科研项目展示图。
-- `music-project-01.svg`、`music-project-02.svg`：音乐制作页面的作品展示图。
-- `project-01/`：第 1 个项目的专属素材文件夹，目前包含“幸福肥拜拜”小程序的展示图。
-- `project-02/`：第 2 个项目的专属素材文件夹，目前包含“日织”PC 端项目的任务页、每日安排、记录页、个人页、设置页展示图。
+- `common/`：首页 Logo、个人头像和微信二维码等全站公共素材。
+- `bbhf/`：“幸福肥拜拜”小程序 DEMO 的项目展示图。
+- `rizhi/`：“日织”PC 端项目的任务页、每日安排、记录页、个人页和设置页展示图。
+- `audio-project-01/`、`audio-project-02/`：尚未正式命名的音频技术科研项目展示图。
+- `music-project-01/`、`music-project-02/`：尚未正式命名的音乐制作项目展示图。
+- `game-project-02/`：尚未正式命名的游戏项目占位图。
 
 Pianote 项目目前不使用产品展示图，列表卡片与详情页使用 `style.css` 中的主题化信息封面。
 

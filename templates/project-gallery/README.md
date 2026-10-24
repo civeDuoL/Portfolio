@@ -18,10 +18,10 @@
 <div class="work-image contain-image project-gallery" data-project-gallery>
 	<div class="project-gallery__track">
 		<figure class="project-gallery__slide">
-			<img src="../images/project-xx/image-01.svg" alt="项目展示图 01" draggable="false">
+			<img src="images/project-name/image-01.svg" alt="项目展示图 01" draggable="false">
 		</figure>
 		<figure class="project-gallery__slide">
-			<img src="../images/project-xx/image-02.svg" alt="项目展示图 02" draggable="false">
+			<img src="images/project-name/image-02.svg" alt="项目展示图 02" draggable="false">
 		</figure>
 	</div>
 	<button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
@@ -38,5 +38,5 @@
 需要轮播功能的 HTML 页面，在 `</body>` 前引用：
 
 ```html
-<script src="../project-gallery.js"></script>
+<script src="project-gallery.js"></script>
 ```
