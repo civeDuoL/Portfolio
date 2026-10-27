@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="卢鸿宇的个人作品集网站">
+  <meta name="description" content="卢鸿宇的个人项目作品集，展示 MIR、音频算法、产品设计与软件开发实践。">
   <title>卢鸿宇｜个人作品集</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -12,13 +12,13 @@
     <a class="brand" href="#/" aria-label="返回首页">LHY<span>.</span></a>
     <nav class="site-nav" aria-label="主导航">
       <a class="active" href="#/" data-nav="home">首页</a>
-      <a href="#/portfolio" data-nav="portfolio">作品集</a>
+      <a href="#/portfolio" data-nav="portfolio">项目</a>
       <a href="#/about" data-nav="about">关于我</a>
     </nav>
   </header>
 
   <main class="spa-view home-main is-active" data-route="home" tabindex="-1">
-    <p class="site-notice"><span></span> SOUND · AI · CREATIVE TECHNOLOGY</p>
+    <p class="site-notice"><span></span> RESEARCH · DESIGN · DEVELOPMENT</p>
     <section class="hero" aria-labelledby="home-title">
       <div class="logo-placeholder">
         <span class="orbit orbit-one" aria-hidden="true"></span>
@@ -27,17 +27,17 @@
         <div class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="hero-copy">
-        <p class="eyebrow">WELCOME TO MY PORTFOLIO · 2026</p>
-        <h1 id="home-title">让技术有节奏，<br><em>让创意被听见。</em></h1>
-        <p class="hero-intro">你好，我是卢鸿宇。南方科技大学 2028 届硕士生，关注声音、AI 技术与互动体验之间的连接。</p>
+        <p class="eyebrow">LU HONGYU · PORTFOLIO</p>
+        <h1 id="home-title">理解声音与算法，<br>设计并实现产品。</h1>
+        <p class="hero-intro">我的实践横跨声音技术、产品设计与工程实现，<br>既追求技术深度，也重视产品判断与完整交付。</p>
         <div class="hero-actions">
-          <a class="primary-action" href="#/portfolio">浏览作品 <span>↗</span></a>
+          <a class="primary-action" href="#/portfolio">查看项目 <span>↗</span></a>
           <a class="text-action" href="#/about">了解我 <span>→</span></a>
         </div>
-        <ul class="hero-tags" aria-label="关注方向">
+        <ul class="hero-tags" aria-label="能力方向">
           <li>Audio Research</li>
-          <li>AI &amp; Engineering</li>
-          <li>Music Production</li>
+          <li>Product Design</li>
+          <li>Software Development</li>
         </ul>
       </div>
     </section>
@@ -45,34 +45,15 @@
 
   <main class="spa-view portfolio-main" data-route="portfolio" tabindex="-1" hidden>
     <section class="portfolio-heading">
-      <p class="eyebrow">PORTFOLIO LIBRARY</p>
-      <h1>作品集</h1>
-      <p>按项目标签浏览作品，点击卡片查看完整详情。</p>
+      <p class="eyebrow">SELECTED PROJECTS</p>
+      <h1>项目</h1>
+      <p>围绕具体项目展示研究、产品设计和开发成果。点击卡片查看完整详情。</p>
     </section>
 
-    <section class="project-section" aria-labelledby="tag-audio">
+    <section class="project-section" aria-labelledby="selected-projects-title">
       <div class="section-title-row">
-        <h2 id="tag-audio">音频技术科研</h2>
-        <span>Audio Technology</span>
-      </div>
-      <div class="project-grid">
-        <a class="project-card" href="#/project-audio-01">
-          <div class="project-thumb"><img src="images/audio-project-01/audio-project-01.svg" alt="音频科研项目名称展示图"></div>
-          <span class="project-tag">音频技术科研</span>
-          <h3>音频科研项目名称</h3>
-        </a>
-        <a class="project-card" href="#/project-audio-02">
-          <div class="project-thumb"><img src="images/audio-project-02/audio-project-02.svg" alt="下一项音频科研项目展示图"></div>
-          <span class="project-tag">音频技术科研</span>
-          <h3>下一项音频科研项目</h3>
-        </a>
-      </div>
-    </section>
-
-    <section class="project-section" aria-labelledby="tag-development">
-      <div class="section-title-row">
-        <h2 id="tag-development">项目开发</h2>
-        <span>Project Development</span>
+        <h2 id="selected-projects-title">项目列表</h2>
+        <span>Research · Product · Development</span>
       </div>
       <div class="project-grid">
         <a class="project-card" href="#/project-pianote">
@@ -83,37 +64,33 @@
             </div>
             <div class="pianote-keys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
-          <span class="project-tag">音乐交互开发</span>
-          <h3>Pianote 钢琴交互项目</h3>
+          <span class="project-tag">当前主线项目</span>
+          <h3>Pianote</h3>
+          <p class="project-card__summary">围绕真实钢琴练习场景开发的音乐交互项目，涵盖产品设计、MIDI 谱面处理、实时输入和演奏反馈。</p>
+          <ul class="project-card__tags" aria-label="Pianote 项目方向">
+            <li>MIR</li><li>实时音频</li><li>Godot / C#</li><li>产品设计</li>
+          </ul>
+          <p class="project-card__result"><strong>核心成果</strong>打通从 MIDI 解析、谱面生成到实时演奏反馈的核心链路。</p>
         </a>
         <a class="project-card" href="#/project-rizhi">
           <div class="project-thumb"><img src="images/rizhi/任务页.svg" alt="日织 PC 端项目展示图"></div>
-          <span class="project-tag">项目开发</span>
-          <h3>“日织”PC 端项目</h3>
+          <span class="project-tag">桌面软件</span>
+          <h3>日织</h3>
+          <p class="project-card__summary">面向每日规划与生活记录的 Windows 桌面软件，独立完成产品设计、核心功能开发与发布链路。</p>
+          <ul class="project-card__tags" aria-label="日织项目方向">
+            <li>Electron</li><li>产品设计</li><li>桌面应用</li><li>本地数据</li>
+          </ul>
+          <p class="project-card__result"><strong>核心成果</strong>实现任务、记录、提醒和本地数据管理的一体化桌面体验。</p>
         </a>
         <a class="project-card" href="#/project-bbhf">
           <div class="project-thumb"><img src="images/bbhf/bbhf-01.svg" alt="幸福肥拜拜微信小程序 DEMO 展示图"></div>
           <span class="project-tag">小程序 DEMO</span>
-          <h3>“幸福肥拜拜”小程序 DEMO</h3>
-        </a>
-      </div>
-    </section>
-
-    <section class="project-section" aria-labelledby="tag-music">
-      <div class="section-title-row">
-        <h2 id="tag-music">音乐制作</h2>
-        <span>Music Production</span>
-      </div>
-      <div class="project-grid">
-        <a class="project-card" href="#/project-music-01">
-          <div class="project-thumb"><img src="images/music-project-01/music-project-01.svg" alt="音乐作品名称展示图"></div>
-          <span class="project-tag">音乐制作</span>
-          <h3>音乐作品名称</h3>
-        </a>
-        <a class="project-card" href="#/project-music-02">
-          <div class="project-thumb"><img src="images/music-project-02/music-project-02.svg" alt="下一项音乐作品展示图"></div>
-          <span class="project-tag">音乐制作</span>
-          <h3>下一项音乐作品</h3>
+          <h3>幸福肥拜拜</h3>
+          <p class="project-card__summary">用于验证微信小程序设计、开发、云端数据处理与上线流程的练习型项目。</p>
+          <ul class="project-card__tags" aria-label="幸福肥拜拜项目方向">
+            <li>微信小程序</li><li>CloudBase</li><li>云函数</li><li>流程验证</li>
+          </ul>
+          <p class="project-card__result"><strong>核心成果</strong>覆盖界面开发、云函数、数据库与上线准备的完整实践流程。</p>
         </a>
       </div>
     </section>
@@ -123,11 +100,13 @@
     <section class="about-layout">
       <div class="about-content">
         <p class="eyebrow">ABOUT ME</p>
-        <h1>你好，我是卢鸿宇。</h1>
-        <p class="about-lead">我关注声音、技术与互动体验之间的连接，持续探索如何用工程能力与创作思维，让想法成为真实而动人的作品。</p>
+        <h1>在具体项目中，<br>完成研究与开发。</h1>
+        <p class="about-lead">我是卢鸿宇，南方科技大学电子科学与技术硕士生。我主要从事 MIR、音频算法与实时音频应用开发，也持续参与产品设计和完整软件开发。</p>
         <dl class="profile-list">
-          <div><dt>院校</dt><dd>南方科技大学 · 电子与电气工程系</dd></div>
-          <div><dt>学历</dt><dd>硕士在读</dd></div>
+          <div><dt>当前主线</dt><dd>Pianote：围绕钢琴练习开展 MIR、实时音频系统、产品设计与软件实现。</dd></div>
+          <div><dt>求职方向</dt><dd>音频算法、音频 AI、音频算法部署与优化，以及产品开发、技术产品和产品经理岗位。</dd></div>
+          <div><dt>能力方向</dt><dd>DSP、深度学习、算法工程化、实时音频、需求分析、产品设计与软件开发。</dd></div>
+          <div><dt>当前经历</dt><dd>正在进行产品经理与产品开发相关实习，参与需求分析、产品方案和开发落地。</dd></div>
           <div><dt>教育经历</dt><dd>2025-2028 硕士 南方科技大学 电子科学与技术<br>2021-2025 本科 南方科技大学 信息工程</dd></div>
           <div><dt>主要成就</dt><dd>本科参加“挑战杯”、“互联网+”比赛，获两次校级优胜奖与一次校级三等奖。<br>2025年 硕士入学一等奖</dd></div>
         </dl>
@@ -147,34 +126,6 @@
     </section>
   </main>
 
-  <main class="spa-view detail-main" data-route="project-audio-01" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="work-card detail-card">
-      <div class="work-image"><img src="images/audio-project-01/audio-project-01.svg" alt="音频科研项目一展示图"></div>
-      <div class="work-info">
-        <span class="work-index">音频技术科研 / AUDIO RESEARCH</span>
-        <h1>音频科研项目名称</h1>
-        <div class="work-detail"><h3>项目介绍</h3><p>在此介绍研究背景、核心问题、技术路线，以及你在项目中承担的工作。</p></div>
-        <div class="work-detail"><h3>项目成就</h3><p>在此填写论文、专利、指标提升、竞赛奖项或项目落地成果。</p></div>
-        <a class="project-link" href="#/portfolio">返回作品集 <span>↗</span></a>
-      </div>
-    </article>
-  </main>
-
-  <main class="spa-view detail-main" data-route="project-audio-02" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="work-card detail-card">
-      <div class="work-image alt"><img src="images/audio-project-02/audio-project-02.svg" alt="音频科研项目二展示图"></div>
-      <div class="work-info">
-        <span class="work-index">音频技术科研 / AUDIO RESEARCH</span>
-        <h1>下一项音频科研项目</h1>
-        <div class="work-detail"><h3>项目介绍</h3><p>为后续作品预留的内容位置，可根据需要继续复制项目模块。</p></div>
-        <div class="work-detail"><h3>项目成就</h3><p>补充具有量化信息的成果，让项目价值更加清晰。</p></div>
-        <a class="project-link" href="#/portfolio">返回作品集 <span>↗</span></a>
-      </div>
-    </article>
-  </main>
-
   <main class="spa-view detail-main" data-route="project-pianote" tabindex="-1" hidden>
     <button class="back-button" type="button" data-back>← 返回上一页</button>
     <article class="pianote-case">
@@ -189,18 +140,19 @@
           <div class="pianote-keys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <div class="work-info rizhi-summary">
-          <span class="work-index">音乐交互 / GODOT · C#</span>
+          <span class="work-index">当前主线 / MIR · REAL-TIME AUDIO</span>
           <h1 id="pianote-title">Pianote</h1>
-          <p class="work-summary">一个围绕真实钢琴输入与 MIDI 谱面构建的音乐交互项目，正在打通从选曲、校准、演奏判定到结果反馈的完整体验。</p>
+          <p class="work-summary">围绕真实钢琴练习场景开展的主线项目，结合 MIR、MIDI 谱面处理、实时输入与产品设计，持续完善从选曲、校准、演奏到反馈的完整体验。</p>
           <dl class="project-facts">
-            <div><dt>项目方向</dt><dd>钢琴演奏交互</dd></div>
+            <div><dt>研究方向</dt><dd>MIR / 实时音频</dd></div>
+            <div><dt>我的工作</dt><dd>产品设计与核心开发</dd></div>
             <div><dt>开发框架</dt><dd>Godot 4.6 / C#</dd></div>
-            <div><dt>界面语言</dt><dd>中文 / English</dd></div>
           </dl>
           <ul class="tech-stack" aria-label="Pianote 项目技术栈">
             <li>Godot</li>
             <li>C#</li>
             <li>.NET 8</li>
+            <li>MIR</li>
             <li>MIDI</li>
             <li>Audio Capture</li>
           </ul>
@@ -259,12 +211,16 @@
         <div class="project-gallery__track">
           <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-01.svg" alt="幸福肥拜拜运动打卡小程序展示图 01" draggable="false"></figure>
           <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-02.svg" alt="幸福肥拜拜运动打卡小程序展示图 02" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-03.svg" alt="幸福肥拜拜运动打卡小程序展示图 03" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-04.svg" alt="幸福肥拜拜运动打卡小程序展示图 04" draggable="false"></figure>
         </div>
         <button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
         <button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
         <div class="project-gallery__dots" aria-label="项目展示图片位置">
           <span class="project-gallery__dot active" aria-label="当前为第 1 张图片"></span>
           <span class="project-gallery__dot" aria-label="第 2 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 3 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 4 张图片"></span>
         </div>
       </div>
       <div class="work-info">
@@ -371,34 +327,6 @@
           <div><span>Storage</span><h3>按月组织的本地数据</h3><p>任务与记录按月写入 JSON 文件，设置独立保存；用户可以修改存储位置，便于归档、备份与迁移。</p></div>
         </div>
       </section>
-    </article>
-  </main>
-
-  <main class="spa-view detail-main" data-route="project-music-01" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="work-card detail-card">
-      <div class="work-image music"><img src="images/music-project-01/music-project-01.svg" alt="音乐作品一展示图"></div>
-      <div class="work-info">
-        <span class="work-index">音乐制作 / MUSIC WORK</span>
-        <h1>音乐作品名称</h1>
-        <div class="work-detail"><h3>项目介绍</h3><p>在此介绍作品风格、创作概念、制作流程，以及使用的软件或乐器。</p></div>
-        <div class="work-detail"><h3>项目成就</h3><p>填写发行平台、播放数据、合作经历、演出或入选情况。</p></div>
-        <a class="project-link" href="#/portfolio">返回作品集 <span>↗</span></a>
-      </div>
-    </article>
-  </main>
-
-  <main class="spa-view detail-main" data-route="project-music-02" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="work-card detail-card">
-      <div class="work-image music alt"><img src="images/music-project-02/music-project-02.svg" alt="音乐作品二展示图"></div>
-      <div class="work-info">
-        <span class="work-index">音乐制作 / MUSIC WORK</span>
-        <h1>下一项音乐作品</h1>
-        <div class="work-detail"><h3>项目介绍</h3><p>为下一首作品保留完整展示空间。</p></div>
-        <div class="work-detail"><h3>项目成就</h3><p>补充作品获得的关注、评价或你在制作中的新突破。</p></div>
-        <a class="project-link" href="#/portfolio">返回作品集 <span>↗</span></a>
-      </div>
     </article>
   </main>
 

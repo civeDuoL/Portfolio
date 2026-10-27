@@ -5,15 +5,11 @@
 
   const routeMeta = {
     home: { title: '卢鸿宇｜个人作品集', nav: 'home' },
-    portfolio: { title: '作品集｜卢鸿宇', nav: 'portfolio' },
+    portfolio: { title: '项目｜卢鸿宇', nav: 'portfolio' },
     about: { title: '关于我｜卢鸿宇', nav: 'about' },
-    'project-audio-01': { title: '音频科研项目名称｜卢鸿宇作品集', nav: 'portfolio' },
-    'project-audio-02': { title: '下一项音频科研项目｜卢鸿宇作品集', nav: 'portfolio' },
     'project-pianote': { title: 'Pianote｜卢鸿宇作品集', nav: 'portfolio' },
     'project-bbhf': { title: '幸福肥拜拜｜卢鸿宇作品集', nav: 'portfolio' },
     'project-rizhi': { title: '日织｜卢鸿宇作品集', nav: 'portfolio' },
-    'project-music-01': { title: '音乐作品名称｜卢鸿宇作品集', nav: 'portfolio' },
-    'project-music-02': { title: '下一项音乐作品｜卢鸿宇作品集', nav: 'portfolio' },
   };
 
   const navLinks = Array.from(document.querySelectorAll('[data-nav]'));
