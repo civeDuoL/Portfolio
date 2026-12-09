@@ -8,6 +8,7 @@
     portfolio: { title: '项目｜卢鸿宇', nav: 'portfolio' },
     about: { title: '关于我｜卢鸿宇', nav: 'about' },
     'project-pianote': { title: 'Pianote｜卢鸿宇作品集', nav: 'portfolio' },
+    'project-pocket-practice': { title: 'Pocket Practice｜卢鸿宇作品集', nav: 'portfolio' },
     'project-bbhf': { title: '幸福肥拜拜｜卢鸿宇作品集', nav: 'portfolio' },
     'project-rizhi': { title: '日织｜卢鸿宇作品集', nav: 'portfolio' },
   };

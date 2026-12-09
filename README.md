@@ -4,6 +4,8 @@
 
 当前网站入口页面为根目录下的 `index.html`。
 
+当前项目顺序为 Pianote、Pocket Practice、日织、幸福肥拜拜。Pianote 与 Pocket Practice 的文案按 2026 年 12 月 9 日的项目说明更新，详情区分可用功能、验证数据与后续计划。Pocket Practice 使用 CSS 文字占位封面，没有新增图片素材。
+
 ## 项目结构
 
 ```text
