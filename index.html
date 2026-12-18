@@ -70,21 +70,57 @@
           <ul class="project-card__tags" aria-label="Pianote 项目方向">
             <li>实时音频</li><li>Unity / C#</li><li>Python</li><li>产品设计</li>
           </ul>
-          <p class="project-card__result"><strong>核心成果</strong>集成实时跟谱与音符检测引擎，完成 Windows 预览打包；构建体积优化 32.1%。</p>
+          <p class="project-card__result"><strong>核心成果</strong>录音回放中，跟谱分析的中位延迟降至约 122 毫秒。Windows 预览包缩小 32.1%。</p>
         </a>
         <a class="project-card" href="#/project-pocket-practice">
-          <div class="project-thumb text-project-cover" aria-label="Pocket Practice 文字占位封面">
+          <div class="project-thumb text-project-cover" aria-label="ScoreTandem 项目封面">
             <span>LOCAL AUDIO PRACTICE</span>
-            <strong>Pocket<br>Practice</strong>
+            <strong>Score<wbr>Tandem</strong>
             <small>音频 · 谱面 · 伴奏</small>
           </div>
           <span class="project-tag">本地可演示原型</span>
-          <h3>Pocket Practice</h3>
+          <h3>ScoreTandem</h3>
           <p class="project-card__summary">把一段音频变成可跟练的谱面和伴奏。先听原曲或单独声部，再切换去目标声部的伴奏，降速并循环练习。</p>
-          <ul class="project-card__tags" aria-label="Pocket Practice 项目方向">
+          <ul class="project-card__tags" aria-label="ScoreTandem 项目方向">
             <li>音源分离</li><li>自动转写</li><li>Python</li><li>Canvas</li>
           </ul>
-          <p class="project-card__result"><strong>核心成果</strong>串联本地分离、转写、同步跟谱与导出，支持贝斯、人声和鼓的上传处理。</p>
+          <p class="project-card__result"><strong>核心成果</strong>支持整曲上传，为贝斯、人声、鼓、吉他和钢琴生成分声部伴奏与练习草谱。</p>
+        </a>
+        <a class="project-card" href="#/project-amt">
+          <div class="project-thumb text-project-cover cover-amt" aria-hidden="true">
+            <span>PIANO TRANSCRIPTION</span>
+            <strong>Online AMT</strong>
+            <small>混响中的起音识别</small>
+          </div>
+          <span class="project-tag">硕士开题预实验</span>
+          <h3>低延迟钢琴自动转录</h3>
+          <p class="project-card__summary">琴房里，上一颗音的余响可能盖住下一次击键。如何从连续的琴声中识别刚按下的琴键，及时输出 MIDI 起音事件？</p>
+          <ul class="project-card__tags" aria-label="低延迟钢琴自动转录 项目方向"><li>流式转录</li><li>GRU</li><li>MAESTRO</li></ul>
+          <p class="project-card__result"><strong>阶段进展</strong>在 12 首验证曲上，加入混响训练后，强混响下的起音 F1 提高了 1.51 个百分点。</p>
+        </a>
+        <a class="project-card" href="#/project-mir-agent">
+          <div class="project-thumb text-project-cover cover-mir-agent" aria-hidden="true">
+            <span>LITERATURE SEARCH</span>
+            <strong>MIR-Agent</strong>
+            <small>音乐文献检索助手</small>
+          </div>
+          <span class="project-tag">v0.4 · 本地可用</span>
+          <h3>MIR-Agent</h3>
+          <p class="project-card__summary">“怎样把歌曲里的鼓声和贝斯单独提取出来？”即使不知道英文术语 source separation，也可以用中文查找英文论文，在本地报告里核对原文和页码。</p>
+          <ul class="project-card__tags" aria-label="MIR-Agent 项目方向"><li>混合检索</li><li>多语言 E5</li><li>PDF</li></ul>
+          <p class="project-card__result"><strong>阶段进展</strong>在开发库的 10 道口语改写题中，前三篇论文的类别命中从 0 题提升至 7 题。</p>
+        </a>
+        <a class="project-card" href="#/project-musicsearch">
+          <div class="project-thumb text-project-cover cover-musicsearch" aria-hidden="true">
+            <span>MUSIC RETRIEVAL</span>
+            <strong>Music<wbr>Search</strong>
+            <small>从模糊记忆找回一首歌</small>
+          </div>
+          <span class="project-tag">研究调研与实验设计</span>
+          <h3>MusicSearch</h3>
+          <p class="project-card__summary">记得副歌的旋律，却把歌词记成了另一首歌。普通话描述、近音歌词和短哼唱互相矛盾时，怎样更快找到记忆中的那个版本？</p>
+          <ul class="project-card__tags" aria-label="MusicSearch 项目方向"><li>音乐检索</li><li>哼唱搜歌</li><li>交互设计</li></ul>
+          <p class="project-card__result"><strong>阶段进展</strong>完成文献、产品与专利调研，设计了比较固定提问与按线索可靠性追问的对照实验。</p>
         </a>
         <a class="project-card" href="#/project-rizhi">
           <div class="project-thumb"><img src="images/rizhi/任务页.svg" alt="日织 PC 端项目展示图"></div>
@@ -161,7 +197,7 @@
           <dl class="project-facts">
             <div><dt>项目状态</dt><dd>Windows 预览版</dd></div>
             <div><dt>核心体验</dt><dd>跟谱 · 反馈 · 重练</dd></div>
-            <div><dt>更新日期</dt><dd>2026.12.09</dd></div>
+            <div><dt>更新日期</dt><dd>2026.12.18</dd></div>
           </dl>
           <ul class="tech-stack" aria-label="Pianote 项目技术栈">
             <li>Unity / C#</li><li>Python</li><li>Real-Time Audio</li><li>MatchMaker</li><li>online_amt</li>
@@ -176,8 +212,8 @@
           <h2 id="pianote-overview-title">跟上演奏，<br>找到下一次练习的重点。</h2>
         </div>
         <div class="case-copy">
-          <p>自由练习时，谱面随现场演奏推进；需要检查音符和节奏时，则按曲目原速演奏，再通过小节报告定位问题。从“练一遍”到“知道重练哪里”，减少在谱面、反馈和练习段落之间来回切换。</p>
-          <aside class="privacy-note"><strong>当前范围</strong><span>音符反馈面向无伴奏原曲演奏；单手选项用于按谱面手别显示提示。Android 平板是桌面验收后的交付目标。</span></aside>
+          <p>从六首曲目中试听、收藏或按作曲家筛选。练习前先录下环境声和琴音，保存这台设备的校准档案。</p>
+          <aside class="privacy-note"><strong>当前范围</strong><span>音符反馈面向无伴奏原曲演奏；单手选项用于按谱面手别显示提示，跟谱仍参考完整曲谱。Android 平板是桌面验收后的交付目标。</span></aside>
         </div>
       </section>
 
@@ -212,13 +248,14 @@
       </section>
 
       <section class="case-study-section" aria-labelledby="pianote-validation-title">
-        <div class="case-section-header"><div><p class="case-kicker">VALIDATION &amp; DELIVERY</p><h2 id="pianote-validation-title">验证与交付进展</h2></div><p>截至 2026 年 12 月 9 日，依据 12 月 8 日开发记录。</p></div>
+        <div class="case-section-header"><div><p class="case-kicker">VALIDATION &amp; DELIVERY</p><h2 id="pianote-validation-title">验证与交付进展</h2></div><p>Windows 预览版 · 测试记录截至 2026 年 12 月 14 日</p></div>
         <div class="project-evidence-grid">
-          <article><strong>141 项</strong><h3>Unity EditMode 测试通过</h3><p>对应开发记录中的软件验证。</p></article>
-          <article><strong>33 项</strong><h3>MatchMaker Python 测试通过</h3><p>结合随包录音回放与启动检查。</p></article>
+          <article><strong>约 122 ms</strong><h3>跟谱分析中位延迟</h3><p>原为约 183–186 毫秒。以正常速度回放钢琴录音，计时至本机分析进程输出，未计入画面显示。</p></article>
+          <article><strong>0 次</strong><h3>合成环境声误触发</h3><p>四类环境声原先各触发 483–494 次位置更新，优化后均降至零。插入钢琴录音后均能恢复跟谱。</p></article>
           <article><strong>−32.1%</strong><h3>预览构建体积</h3><p>一次打包优化：1,082.37 → 735.43 MiB。</p></article>
         </div>
-        <p class="project-release-note">上述测试反映软件验证与打包成果。真琴条件下的识别表现仍在验收，暂未发布独立准确率指标。</p>
+        <p class="project-release-note">真琴验收将重点检查轻弹是否漏检、停奏后能否接续跟谱，并测量从采音到画面更新的延迟。原曲演奏仍可能把敲击声识别为琴音。</p>
+        <p class="case-source-links"><a href="#/project-amt">相关研究 · 混响中的钢琴起音识别 →</a></p>
       </section>
     </article>
   </main>
@@ -227,23 +264,23 @@
     <button class="back-button" type="button" data-back>返回上一页</button>
     <article class="project-case">
       <section class="work-card detail-card rizhi-hero" aria-labelledby="pocket-title">
-        <div class="work-image text-project-cover text-project-cover--hero" aria-label="Pocket Practice 文字占位封面，非产品截图">
+        <div class="work-image text-project-cover text-project-cover--hero" aria-label="ScoreTandem 项目封面，非产品截图">
           <span>LOCAL AUDIO PRACTICE</span>
-          <strong>Pocket<br>Practice</strong>
+          <strong>Score<wbr>Tandem</strong>
           <small>音频 · 谱面 · 伴奏</small>
-          <p>项目展示图待补充</p>
+          <p>Midnight Pocket · 离线示例曲</p>
         </div>
         <div class="work-info rizhi-summary">
           <span class="work-index">音频处理 / 练习体验</span>
-          <h1 id="pocket-title">Pocket Practice</h1>
+          <h1 id="pocket-title">ScoreTandem</h1>
           <p class="project-subtitle">把一段音频变成可跟练的谱面和伴奏</p>
-          <p class="work-summary">一个本地运行的跟谱练习器。选择示例曲，或在配置模型后导入自己的音频片段，沿着与音频同步的谱面练习乐器声部或跟唱。</p>
+          <p class="work-summary">一个本地运行的跟谱练习器。选择示例曲，或在配置模型后导入自己的整首歌曲，沿着与音频同步的谱面练习乐器声部或跟唱。</p>
           <dl class="project-facts">
             <div><dt>项目状态</dt><dd>本机可运行原型</dd></div>
             <div><dt>核心流程</dt><dd>试听 · 拆分 · 跟练</dd></div>
-            <div><dt>更新日期</dt><dd>2026.12.09</dd></div>
+            <div><dt>更新日期</dt><dd>2026.12.18</dd></div>
           </dl>
-          <ul class="tech-stack" aria-label="Pocket Practice 技术栈"><li>Python</li><li>FFmpeg</li><li>JavaScript / Canvas</li><li>SQLite</li><li>ONNX</li></ul>
+          <ul class="tech-stack" aria-label="ScoreTandem 技术栈"><li>Python</li><li>FFmpeg</li><li>JavaScript / Canvas</li><li>SQLite</li><li>ONNX</li></ul>
           <p class="project-release-note">示例曲可离线体验；处理自有音频需要先配置本机推理模型。</p>
         </div>
       </section>
@@ -252,7 +289,7 @@
         <div class="case-heading"><p class="case-kicker">PRACTICE WORKFLOW</p><h2 id="pocket-idea-title">从熟悉的歌曲，<br>开始一段有重点的练习。</h2></div>
         <div class="case-copy">
           <p>先听原曲或单独声部，听清要练的段落；再切换到去掉目标声部的伴奏，降速并循环几小节，跟着弹、唱或打。把听辨、看谱和伴奏练习放在同一条时间轴上。</p>
-          <aside class="privacy-note"><strong>原型范围</strong><span>上传处理覆盖贝斯、人声和鼓。吉他、钢琴自动分离与转写属于后续扩展，目前以自制音轨和参考音符演示。</span></aside>
+          <aside class="privacy-note"><strong>多把吉他怎么练？</strong><span>保留吉他合轨，也可按左右声像拆分，或估计主奏与节奏声部，分别试听和转谱。两者重叠较多时，界面会提示待核对。</span></aside>
         </div>
       </section>
 
@@ -260,9 +297,9 @@
         <div class="case-section-header"><div><p class="case-kicker">CORE EXPERIENCE</p><h2 id="pocket-features-title">从音频到跟练素材</h2></div><p>示例演示与上传处理各有明确范围。</p></div>
         <div class="feature-grid">
           <article class="feature-card"><h3>离线示例曲库</h3><p>三首自制的 8 小节曲目，各有贝斯、吉他、钢琴和鼓练习版本。Midnight Pocket 另有合成哼唱，启动后即可离线体验。</p></article>
-          <article class="feature-card"><h3>导入自己的片段</h3><p>配置本机推理后，一次上传生成贝斯、人声、鼓分离轨与对应伴奏。支持 1–90 秒、最大 25 MiB 的 WAV 或 MP3。</p></article>
-          <article class="feature-card"><h3>同步谱面与循环</h3><p>贝斯与吉他显示动态品位谱，钢琴使用 88 键复音瀑布流，人声显示音符块和音高曲线，鼓支持下落轨道与横向鼓谱。点击音符或小节定位，切换试听音轨保留播放位置。</p></article>
-          <article class="feature-card"><h3>伴奏与谱面导出</h3><p>下载去目标声部的 WAV 伴奏。贝斯、人声和鼓谱可导出 MIDI 与 MusicXML；吉他、钢琴示例可导出 MIDI。</p></article>
+          <article class="feature-card"><h3>导入自己的歌曲</h3><p>支持 1 秒至 10 分钟、最大 256 MiB 的 WAV 或 MP3。通过校验的贝斯、人声、鼓、吉他和钢琴轨均可单独试听或从伴奏中移除。</p></article>
+          <article class="feature-card"><h3>同步谱面与循环</h3><p>贝斯与吉他显示五线谱和动态品位谱，钢琴同步显示双谱表与 88 键瀑布流，人声显示音符块和音高曲线，鼓支持下落轨道与横向鼓谱。点击音符或小节定位，切换试听音轨保留播放位置。</p></article>
+          <article class="feature-card"><h3>伴奏与谱面导出</h3><p>下载去掉目标声部的 WAV 伴奏，或将可用谱面导出为 MIDI 和 MusicXML。</p></article>
         </div>
         <p class="project-release-note">上传谱面为自动生成的练习草稿，以固定 BPM 和 4/4 拍组织小节；BPM 可自动估计或手动设置。鼓转写需要额外权重，缺少时仍可试听分离鼓轨与去鼓伴奏。</p>
       </section>
@@ -270,20 +307,128 @@
       <section class="case-study-section" aria-labelledby="pocket-tech-title">
         <div class="case-section-header"><div><p class="case-kicker">ENGINEERING</p><h2 id="pocket-tech-title">本地处理与播放同步</h2></div><p>将模型输出组织成可定位、可循环、可导出的练习材料。</p></div>
         <div class="implementation-list">
-          <div><span>Separation</span><h3>声部分离与伴奏生成</h3><p>Python 调度本机任务，FFmpeg 解码。SCNet Roformer 一次分离贝斯、人声与鼓，分别从混音中减去目标声部，生成与原曲对齐的伴奏。</p></div>
+          <div><span>Separation</span><h3>声部分离与伴奏生成</h3><p>FFmpeg 解码后，本机模型按重叠时间窗处理长音频。合并并校验候选轨后生成独奏与伴奏。可以重做整曲分离，也可以只重做当前声部。</p></div>
           <div><span>Transcription</span><h3>按声部组织转写</h3><p>Basic Pitch 转写贝斯并生成自动品位谱；librosa pYIN 跟踪人声参考主旋律和连续音高；ADTOF ONNX 从原混音检测五类鼓件与起音。</p></div>
           <div><span>Synchronization</span><h3>统一录音时间轴</h3><p>原生 JavaScript 与 Canvas 以播放器录音时间驱动谱面、播放线、跳转、保调变速和小节循环。SQLite 保存任务与结果，相同音频和设置可复用处理结果。</p></div>
         </div>
       </section>
 
       <section class="case-study-section" aria-labelledby="pocket-validation-title">
-        <div class="case-section-header"><div><p class="case-kicker">VALIDATION</p><h2 id="pocket-validation-title">本机样例验证</h2></div><p>使用自制混音与已知参考音符，核对转写、音轨对齐和导出。</p></div>
+        <div class="case-section-header"><div><p class="case-kicker">VALIDATION</p><h2 id="pocket-validation-title">本机样例验证</h2></div><p>2026 年 12 月 17 日 · Windows 本机验证</p></div>
         <div class="project-evidence-grid">
-          <article><strong>18.46 秒</strong><h3>合成鼓组样例</h3><p>含 110 次已知参考击打。</p></article>
-          <article><strong>约 50 秒</strong><h3>CPU 处理用时</h3><p>对应这一次本机样例处理。</p></article>
-          <article><strong>104 / 110</strong><h3>同类鼓件匹配</h3><p>起音误差不超过 50ms；漏掉 4 次通鼓、2 次镲片。</p></article>
+          <article><strong>40 项</strong><h3>单元测试通过</h3><p>同时通过 Python 3.10.16 环境的依赖一致性检查。</p></article>
+          <article><strong>约 14 秒</strong><h3>CPU 测试录音长度</h3><p>从这段录音生成贝斯、鼓、吉他合轨、主奏和节奏谱。</p></article>
+          <article><strong>3 种格式</strong><h3>导出验证</h3><p>已验证 WAV 伴奏、MIDI 和 MusicXML 文件下载。</p></article>
         </div>
-        <p class="project-release-note">数据仅对应这一段合成样例，不能代表真实歌曲上的整体识别表现。当前为本地演示原型。</p>
+        <p class="project-release-note">10 分钟是上传上限。本次验证使用短录音，分离和转写仍可能出现串音或漏检。</p>
+      </section>
+    </article>
+  </main>
+
+  <main class="spa-view detail-main" data-route="project-amt" tabindex="-1" hidden>
+    <button class="back-button" type="button" data-back>← 返回上一页</button>
+    <article class="project-case">
+      <section class="work-card detail-card rizhi-hero" aria-labelledby="amt-title">
+        <div class="work-image text-project-cover--hero text-project-cover cover-amt" aria-hidden="true">
+            <span>PIANO TRANSCRIPTION</span>
+            <strong>Online AMT</strong>
+            <small>混响中的起音识别</small>
+          </div>
+        <div class="work-info rizhi-summary">
+          <span class="work-index">硕士开题预实验</span>
+          <h1 id="amt-title">低延迟钢琴自动转录</h1>
+          <p class="project-subtitle">混响中的起音识别</p>
+          <p class="work-summary">琴房里，上一颗音的余响可能盖住下一次击键。如何从连续的琴声中识别刚按下的琴键，及时输出 MIDI 起音事件？</p>
+          <dl class="project-facts">
+            <div><dt>更新日期</dt><dd>2026.12.18</dd></div>
+          </dl>
+          <ul class="tech-stack"><li>流式转录</li><li>GRU</li><li>MAESTRO</li></ul>
+          <p class="case-source-links"><a href="#/project-pianote">相关应用 · Pianote →</a></p>
+        </div>
+      </section>
+      <section class="case-study-section" aria-labelledby="amt-study">
+        <div class="case-section-header">
+          <div><p class="case-kicker">PIANO TRANSCRIPTION</p><h2 id="amt-study">混响训练能改善识别吗？</h2></div>
+          <p>Low-Latency Robust Online AMT 已接入预训练 RTT 模型进行流式评估与单曲回放。另训练两个短窗单向 GRU，比较基础方案 A0 与加入模拟混响的 A1。</p>
+        </div>
+        <div class="project-evidence-grid">
+          <article><strong>12 首</strong><h3>MAESTRO 验证曲</h3><p>每首曲子分别加入 5 个强混响房间响应。同一琴键的起音误差在 30 毫秒内算作匹配，逐曲计算 F1 后取平均。</p></article>
+          <article><strong>+1.51 个百分点</strong><h3>强混响下的起音 F1</h3><p>在各自选定的阈值下，A0 为 31.60%，A1 为 33.11%。误报也有所增加，增益随阈值变化。</p></article>
+          <article><strong>−0.44 个百分点</strong><h3>原录音上的起音 F1</h3><p>A0 为 53.33%，A1 为 52.89%。混响条件下的改善没有延续到原录音。</p></article>
+        </div>
+        <p class="project-release-note">起音时间戳的准确度无法说明系统多久才发出事件。下一步将验证知识蒸馏，并在训练未见的房间中测试能否在 100 毫秒内正确响应。正式测试集尚未运行。</p>
+      </section>
+    </article>
+  </main>
+
+  <main class="spa-view detail-main" data-route="project-mir-agent" tabindex="-1" hidden>
+    <button class="back-button" type="button" data-back>← 返回上一页</button>
+    <article class="project-case">
+      <section class="work-card detail-card rizhi-hero" aria-labelledby="mir-agent-title">
+        <div class="work-image text-project-cover--hero text-project-cover cover-mir-agent" aria-hidden="true">
+            <span>LITERATURE SEARCH</span>
+            <strong>MIR-Agent</strong>
+            <small>音乐文献检索助手</small>
+          </div>
+        <div class="work-info rizhi-summary">
+          <span class="work-index">v0.4 · 本地可用</span>
+          <h1 id="mir-agent-title">MIR-Agent</h1>
+          <p class="project-subtitle">音乐文献检索助手</p>
+          <p class="work-summary">“怎样把歌曲里的鼓声和贝斯单独提取出来？”即使不知道英文术语 source separation，也可以用中文查找英文论文，在本地报告里核对原文和页码。</p>
+          <dl class="project-facts">
+            <div><dt>更新日期</dt><dd>2026.12.18</dd></div>
+          </dl>
+          <ul class="tech-stack"><li>混合检索</li><li>多语言 E5</li><li>PDF</li></ul>
+          <p class="case-source-links"><a href="https://github.com/civeDuoL/MIR-Agent">查看 GitHub 源码 ↗</a></p>
+        </div>
+      </section>
+      <section class="case-study-section" aria-labelledby="mir-agent-study">
+        <div class="case-section-header">
+          <div><p class="case-kicker">LITERATURE SEARCH</p><h2 id="mir-agent-study">换成口语，还能找到论文吗？</h2></div>
+          <p>对 74 份文献的 721 页正文建立 6,181 个段落向量，按论文合并关键词与多语言 E5 排名。前三篇中至少一篇属于预期类别即为命中。</p>
+        </div>
+        <div class="project-evidence-grid">
+          <article><strong>8 / 8</strong><h3>标准术语</h3><p>关键词和混合检索均命中全部 8 题。</p></article>
+          <article><strong>7 / 10</strong><h3>口语改写</h3><p>关键词检索未命中，混合检索命中 7 题。前两组题参与过调试。</p></article>
+          <article><strong>4 / 6</strong><h3>追加问题</h3><p>固定排序规则后追加 6 题，关键词检索未命中，混合检索命中 4 题。</p></article>
+        </div>
+        <p class="project-release-note">开发库偏重钢琴，类别命中仍需回到原文核对。建好索引后可离线运行，在命中论文内继续检索段落。自动模式在向量索引失效时回退到关键词检索。扫描页需另做文字识别。</p>
+      </section>
+    </article>
+  </main>
+
+  <main class="spa-view detail-main" data-route="project-musicsearch" tabindex="-1" hidden>
+    <button class="back-button" type="button" data-back>← 返回上一页</button>
+    <article class="project-case">
+      <section class="work-card detail-card rizhi-hero" aria-labelledby="musicsearch-title">
+        <div class="work-image text-project-cover--hero text-project-cover cover-musicsearch" aria-hidden="true">
+            <span>MUSIC RETRIEVAL</span>
+            <strong>Music<wbr>Search</strong>
+            <small>从模糊记忆找回一首歌</small>
+          </div>
+        <div class="work-info rizhi-summary">
+          <span class="work-index">研究调研与实验设计</span>
+          <h1 id="musicsearch-title">MusicSearch</h1>
+          <p class="project-subtitle">从模糊记忆找回一首歌</p>
+          <p class="work-summary">记得副歌的旋律，却把歌词记成了另一首歌。普通话描述、近音歌词和短哼唱互相矛盾时，怎样更快找到记忆中的那个版本？</p>
+          <dl class="project-facts">
+            <div><dt>更新日期</dt><dd>2026.12.18</dd></div>
+          </dl>
+          <ul class="tech-stack"><li>音乐检索</li><li>哼唱搜歌</li><li>交互设计</li></ul>
+
+        </div>
+      </section>
+      <section class="case-study-section" aria-labelledby="musicsearch-study">
+        <div class="case-section-header">
+          <div><p class="case-kicker">MUSIC RETRIEVAL</p><h2 id="musicsearch-study">“歌对了，但唱的人不对。”</h2></div>
+          <p>找出歌名和找回某次录音是两种目标。研究方案保留已经确认的作品，继续寻找其他版本，并比较三种补充线索的方式。</p>
+        </div>
+        <div class="project-evidence-grid">
+          <article><strong>追问</strong><h3>哪些线索更可靠？</h3><p>对比固定顺序提问与按已有线索的可靠性选择问题，记录用户能回答多少问题。</p></article>
+          <article><strong>哼唱</strong><h3>能再哼一段吗？</h3><p>当歌词可能记错时，让用户补充一段旋律，观察目标录音能否进入前三名。</p></article>
+          <article><strong>试听</strong><h3>是这个版本吗？</h3><p>播放候选片段，在相同时间或轮次限制下，比较找回目标录音所需的时间。</p></article>
+        </div>
+        <p class="project-release-note">目前完成了调研和实验设计，尚无原型或实测结果。下一步核验曲库授权与覆盖率，手工分析 50 个案例中的错记方式，再搭建单轮检索原型。</p>
       </section>
     </article>
   </main>
