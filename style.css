@@ -342,7 +342,7 @@ button {
   list-style: none;
 }
 
-.hero-tags li,
+.hero-tags a,
 .project-tag {
   padding: 5px 10px;
   border: 1px solid rgba(102, 87, 232, .14);
@@ -353,6 +353,11 @@ button {
   font-weight: 750;
   letter-spacing: .04em;
 }
+.hero-tags a { display: inline-flex; align-items: center; min-height: 38px; padding-inline: 14px; font-size: 13px; }
+.hero-tags a:is(:hover, :focus-visible, [aria-current]) { color: white; background: var(--primary-strong); }
+.featured-projects { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.featured-projects a { color: var(--primary-strong); font-weight: 700; overflow-wrap: anywhere; }
+.featured-projects a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
 .choice-main { min-height: calc(100vh - var(--header)); padding: 54px clamp(24px, 6vw, 90px); display: grid; place-items: center; }
 .choice-panel { width: min(1080px, 100%); text-align: center; }
@@ -699,6 +704,7 @@ button {
   .hero-copy h1 { font-size: clamp(34px, 9.8vw, 50px); }
   .hero-actions { gap: 18px; }
   .hero-tags { gap: 7px; }
+  .hero-tags a { padding-inline: 8px; font-size: 12px; }
   .choice-main { padding: 38px 24px; }
   .choice-grid { grid-template-columns: 1fr; gap: 12px; }
   .choice-card { min-height: 105px; }

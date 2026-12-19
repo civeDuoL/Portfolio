@@ -1,9 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, mkdirSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { collect, parseReport } from './projects.mjs';
+import { readFileSync } from 'node:fs';
+import { planUpdates, parseReport } from './projects.mjs';
 import ranking from '../perspectives.js';
 
 const { recommendations } = ranking;
@@ -26,21 +24,55 @@ const sample = `# 临时项目｜本地示例
 const empty = parseReport('Other.md', '# Other\n## 项目简介\n一份简单的项目说明。');
 
 test('自动发现新项目，文件名换日期时保持链接，更新后重排', () => {
-  const base = mkdtempSync(join(tmpdir(), 'reports-test-'));
-  const folder = join(base, 'updates');
-  mkdirSync(folder);
-  const file = join(folder, '新项目_2026-12-19_有更新.md');
-  writeFileSync(file, sample);
-  const [project] = collect(base);
+  const file = '新项目_2026-12-19_有更新.md';
+  const [project] = planUpdates([], [file], () => sample).projects;
   assert.equal(project.id, '新项目');
   assert.equal(project.id, parseReport('新项目_2026-12-20_无更新.md', sample).id);
   const other = parseReport('Base.md', '# Base\n## 项目简介\n实现了混合检索。');
-  const first = () => recommendations([other, ...collect(base)], 'algorithm')[0].id;
-  assert.equal(first(), 'base');
-  writeFileSync(file, sample + '\n## 算法研究\n完成模型训练和实验评估，对比召回率。');
-  assert.equal(first(), '新项目');
-  writeFileSync(join(folder, '新项目.md'), sample);
-  assert.throws(() => collect(base), /多份报告/);
+  const original = [other, project];
+  assert.equal(recommendations(original, 'algorithm')[0].id, 'base');
+  const plan = planUpdates(original, ['新项目_2027-01-01_有更新.md'],
+    () => sample + '\n## 算法研究\n完成模型训练和实验评估，对比召回率。');
+  assert.equal(recommendations(plan.projects, 'algorithm')[0].id, '新项目');
+  assert.equal(plan.projects[0], other);
+});
+
+test('仅打开新报告，跳过两种无更新标记、旧报告、已发布报告和其他文件', () => {
+  const published = [{ ...empty, date: '2026-12-10', reportDate: '2026-12-18' }];
+  const files = ['Other_2026-12-18_有更新.md', 'Other_2026-12-15_有更新.md',
+    'A_2027-01-01_没有更新.md', 'B_2027-01-01_无更新.md', 'C.md', '新项目_2027-01-01_有更新.md'];
+  const opened = [];
+  const read = file => { opened.push(file); return sample; };
+  const result = planUpdates(published, files, read);
+  assert.deepEqual(opened, ['新项目_2027-01-01_有更新.md']);
+  assert.equal(result.projects.length, 2);
+  assert.deepEqual(result.conflicts, []);
+  assert.deepEqual(planUpdates(result.projects, files, read).changed, []);
+  assert.equal(opened.length, 1);
+  assert.deepEqual(planUpdates(published, [], read).projects, published);
+});
+
+test('检查日期和内部记录变化不触发发布，冲突及不完整报告不覆盖旧内容', () => {
+  const original = [parseReport('Demo.md', sample)];
+  const file = 'Demo_2027-01-01_有更新.md';
+  const same = planUpdates(original, [file], () => sample.replace('阶段：原型', '阶段：原型\n最近内容更新于 2027-01-01').replace('隐藏注释', '新记录'));
+  assert.deepEqual(same.changed, []);
+  assert.deepEqual(same.projects, original);
+  const duplicate = planUpdates(original, [file, 'Demo_2027-01-15_有更新.md'], () => assert.fail());
+  assert.match(duplicate.conflicts[0], /多份/);
+  const incomplete = planUpdates(original, [file], () => sample.split('## 工程实现')[0]);
+  assert.match(incomplete.conflicts[0], /缺少原有章节/);
+  assert.deepEqual(incomplete.projects, original);
+  const bad = planUpdates(original, ['Demo_2027-02-31_有更新.md'], () => assert.fail());
+  assert.match(bad.conflicts[0], /日期无效/);
+});
+
+test('日期和项目链接独立，内层标题不能把核对资料带回公开区', () => {
+  const file = 'ScoreTandem_2027-01-15_有更新.md';
+  const plan = planUpdates([], [file], () => sample + '\n### 验证结果\n私有结果');
+  assert.equal(plan.projects[0].id, 'pocket-practice');
+  assert.doesNotMatch(JSON.stringify(plan.projects), /私有结果/);
+  assert.equal(plan.projects[0].reportDate, '2027-01-15');
 });
 
 test('跳过非公开内容，拦截公开区的本机路径和不完整输入', () => {

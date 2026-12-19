@@ -1,4 +1,6 @@
-import { readdirSync, readFileSync, writeFileSync, existsSync, watch, mkdirSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 
@@ -22,8 +24,8 @@ function plain(s) {
 }
 
 const headings = [
-  [/^(?:可用于个人网站的)?(?:项目简介|作品集简介|项目概述|项目介绍|简介)$/, 'intro'],
-  [/^(本期进展|最新进展|项目进展|主要进展|核心功能|首次收录|\d{4}-\d\d-\d\d(?:\s*[·｜-]\s*(?:首次收录|本期进展|更新|有更新))?)$/, 'progress'],
+  [/^(?:可用于个人网站的)?(?:项目简介|作品集简介|网站简介|项目概述|项目介绍|简介)$/, 'intro'],
+  [/^(本期进展|本期变化|最新进展|项目进展|主要进展|核心功能|首次收录|\d{4}-\d\d-\d\d(?:\s*[·｜-]\s*(?:首次收录|本期进展|更新|有更新))?)$/, 'progress'],
   [/^(工程改进与验证|验证结果与范围|验证结果|实验结果|实验与评估|测试结果|项目成果|核心成果|性能优化)$/, 'results'],
   [/^(产品设计|用户需求|交互设计|产品体验|功能设计)$/, 'product'],
   [/^(算法研究|算法原理|算法设计|研究方法|实验设计)$/, 'algorithm'],
@@ -46,7 +48,7 @@ export function parseReport(file, raw) {
   const id = projectId(file);
   const source = raw.replace(/\r/g, '').replace(/<!--[\s\S]*?(?:-->|$)/g, '')
     .replace(/^\s*\x60\x60\x60[\s\S]*?^\s*\x60\x60\x60.*$/gm, '').trim();
-  const [header, ...parts] = source.split(/^#{2,6}\s+/m);
+  const [header, ...parts] = source.split(/^##[ \t]+/m);
   const title = plain(header.match(/^#\s+(.+)$/m)?.[1] || '').replace(/\s*项目进度$/, '');
   const [name, subtitle = ''] = title.split(/\s*[｜|·]\s*/);
   const project = { id, name, subtitle, ...metadata(header), intro: '', sections: [] };
@@ -57,7 +59,7 @@ export function parseReport(file, raw) {
   if (id === 'pocket-practice' && !subtitle) project.subtitle = '分声部伴奏与同步练习';
   if (!id || !project.name) throw new Error(file + ' 缺少项目名或一级标题');
   for (const part of parts) {
-    const [line, ...lines] = part.trim().split('\n');
+    const [line, ...lines] = part.trim().split(/^#{3,6}[ \t]+/m)[0].split('\n');
     const heading = plain(line);
     const kind = headings.find(([match]) => match.test(heading))?.[1];
     if (!kind || /内部|核对|素材|私密|不公开/.test(heading)) continue;
@@ -100,54 +102,99 @@ export function parseReport(file, raw) {
   }
   return project;
 }
+// Compare only public facts. A check date or an equivalent reformat is not a publication.
+function facts(project) {
+  const { date, reportDate, ...content } = project;
+  return JSON.parse(JSON.stringify(content));
+}
 
-export function collect(base) {
-  const projects = new Map();
-  for (const dir of ['content', 'updates']) {
-    const folder = join(base, dir);
-    if (!existsSync(folder)) continue;
-    const seen = new Set();
-    for (const file of readdirSync(folder).sort()) {
-      if (!/^[^._].*\.md$/i.test(file) || /^README\.md$/i.test(file)) continue;
-      const project = parseReport(file, readFileSync(join(folder, file), 'utf8'));
-      if (seen.has(project.id)) throw new Error('同一项目存在多份报告：' + project.id);
-      seen.add(project.id);
-      projects.set(project.id, project);
+export function planUpdates(published, files, read, { content = false } = {}) {
+  const projects = new Map(published.map(p => [p.id, p]));
+  const candidates = new Map();
+  const conflicts = [];
+  const changed = [];
+  for (const file of files.sort()) {
+    if (/^[._]/.test(file)) continue;
+    const match = file.match(/^(.+)_(\d{4}-\d{2}-\d{2})_有更新\.md$/);
+    if (content ? !file.endsWith('.md') : !match) continue;
+    const id = projectId(file);
+    const old = projects.get(id);
+    const day = match?.[2];
+    if (!content) {
+      const parsed = Date.parse(day);
+      if (!Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0, 10) !== day) {
+        conflicts.push(file + ' 文件日期无效');
+        continue;
+      }
+      // The original seven-project snapshot predates reportDate. Its date was the report day.
+      if (day <= (old?.reportDate || old?.date || '')) continue;
+    } else if (old?.reportDate) continue;
+    if (candidates.has(id)) {
+      conflicts.push(id + ' 存在多份待更新报告');
+      candidates.set(id, null);
+    } else candidates.set(id, { file, day });
+  }
+
+  for (const [id, input] of candidates) {
+    if (!input) continue;
+    const { file, day } = input;
+    try {
+      const next = parseReport(file, read(file));
+      const old = projects.get(id);
+      if (old) {
+        const lost = old.sections.filter(s => !next.sections.some(n => n.kind === s.kind));
+        if (lost.length) throw new Error('缺少原有章节，请核对 ' + lost.map(s => s.title).join('、'));
+        if (isDeepStrictEqual(facts(next), facts(old))) continue;
+        if (next.date && old.date && next.date < old.date) throw new Error('正文日期早于已发布版本');
+      }
+      if (!content) {
+        next.reportDate = day;
+        next.date ||= day;
+      }
+      projects.set(id, next);
+      changed.push(next.name);
+    } catch (error) {
+      conflicts.push(file + ' ' + error.message);
     }
   }
-  return [...projects.values()];
+  return { projects: [...projects.values()], changed, conflicts };
 }
 
 function build() {
-  const projects = collect(root);
-  const previous = existsSync(output) ? readFileSync(output, 'utf8').replace(/\r/g, '') : '';
-  const prefix = '// 由 node scripts/projects.mjs 生成，请修改项目文档。\nconst projects = ';
-  if (previous && !process.argv.includes('--allow-remove')) {
-    const old = JSON.parse(previous.slice(previous.indexOf('[')).trim().replace(/;$/, ''));
-    const missing = old.filter(p => !projects.some(item => item.id === p.id));
-    if (missing.length) throw new Error('缺少项目文档，保留原网站数据：' + missing.map(p => p.name).join('、'));
-    const incomplete = old.find(p => p.sections.length && !projects.find(item => item.id === p.id).sections.length);
-    if (incomplete) throw new Error('未能读取原有项目章节，请检查标题：' + incomplete.name);
+  const flags = process.argv.slice(2);
+  if (flags.some(flag => !['--check', '--content'].includes(flag))) {
+    throw new Error('用法：node scripts/projects.mjs [--check] [--content]');
   }
-  const result = prefix + JSON.stringify(projects, null, 2) + ';\n';
-  if (previous !== result) writeFileSync(output, result);
-  console.log('已生成 ' + projects.length + ' 个项目：' + projects.map(p => p.name).join('、'));
+  const content = flags.includes('--content');
+  const folder = join(root, content ? 'content' : 'updates');
+  const files = existsSync(folder) ? readdirSync(folder, { withFileTypes: true })
+    .filter(entry => entry.isFile()).map(entry => entry.name) : [];
+  // Use the last pushed data, never a draft left by a failed or cancelled publication.
+  const previous = execFileSync('git', ['show', 'origin/main:projects.generated.js'],
+    { cwd: root, encoding: 'utf8', windowsHide: true }).replace(/\r/g, '');
+  const published = JSON.parse(previous.slice(previous.indexOf('[')).trim().replace(/;$/, ''));
+  const plan = planUpdates(published, files, file => readFileSync(join(folder, file), 'utf8'), { content });
+  if (plan.conflicts.length) {
+    for (const conflict of plan.conflicts) console.error('保留原内容：' + conflict);
+    if (plan.changed.length) console.log('其他可更新项目：' + plan.changed.join('、'));
+    process.exitCode = 1;
+    return;
+  }
+  if (!plan.changed.length) {
+    console.log('没有待发布的公开变化，未写入文件。');
+    return;
+  }
+  console.log('待更新：' + plan.changed.join('、'));
+  if (flags.includes('--check')) return;
+  const prefix = '// 由 node scripts/projects.mjs 生成，请修改项目文档。\nconst projects = ';
+  const result = prefix + JSON.stringify(plan.projects, null, 2) + ';\n';
+  const local = readFileSync(output, 'utf8').replace(/\r/g, '');
+  if (local === result) return console.log('已生成相同草稿，请核对发布状态。');
+  if (local !== previous) throw new Error('存在未发布的本地改动，请先核对，未覆盖网站数据。');
+  const temp = output + '.' + process.pid + '.tmp';
+  writeFileSync(temp, result, { flag: 'wx' });
+  renameSync(temp, output);
+  console.log('已更新网站数据，共 ' + plan.projects.length + ' 个项目。');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  if (!process.argv.includes('--watch')) build();
-  else {
-    let timer;
-    function refresh() {
-      try { build(); } catch (error) { console.error(error.message); }
-    }
-    refresh();
-    for (const folder of ['content', 'updates']) {
-      mkdirSync(join(root, folder), { recursive: true });
-      watch(join(root, folder), () => {
-        clearTimeout(timer);
-        timer = setTimeout(refresh, 500);
-      });
-    }
-  }
-}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) build();

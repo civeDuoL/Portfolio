@@ -82,6 +82,18 @@ try {
       }
       await act('document.querySelector(".back-button").click()');
       assert.equal(await evaluate('document.querySelector(".portfolio-main [aria-current]").dataset.focus'), focus);
+      const top = await evaluate('Array.from(document.querySelectorAll(".project-card"), a => a.hash).slice(0,2)');
+      await act('document.querySelector("[data-nav=about]").click()');
+      assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".featured-projects a"), a => a.hash)'), top);
+      assert.ok(await evaluate('document.body.scrollWidth <= document.documentElement.clientWidth'));
+      if (focus === 'development') await snap('about' + width);
+      await act('document.querySelector(".featured-projects a").click()');
+      assert.equal(await evaluate('location.hash'), top[0]);
+      await act('document.querySelector(".brand").click()');
+      if (focus === 'algorithm') await snap('home' + width);
+      const direction = focus === 'all' ? 'algorithm' : focus;
+      await act(`document.querySelector('[data-direction="${direction}"]').click()`);
+      assert.equal(await evaluate('location.hash'), '#/portfolio?focus=' + direction);
     }
     for (let i = 0; i < count; i++) {
       await act(`document.querySelectorAll(".project-card")[${i}].click()`);
