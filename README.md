@@ -4,12 +4,66 @@
 
 当前网站入口页面为根目录下的 `index.html`。
 
-当前收录 Pianote、ScoreTandem（原 Pocket Practice）、低延迟钢琴自动转录、MIR-Agent、MusicSearch、日织和幸福肥拜拜。前五项按 2026 年 12 月 18 日的进度报告更新。ScoreTandem 沿用原有的 #/project-pocket-practice 链接。
+## 简历链接
+
+把下列片段接在网站域名后。站内导航、详情页和返回列表都会保留当前视角。ScoreTandem 继续使用原项目地址。
+
+| 用途 | 链接片段 |
+| --- | --- |
+| 综合 | `/#/portfolio` |
+| 算法研究 | `/#/portfolio?focus=algorithm` |
+| 产品设计 | `/#/portfolio?focus=product` |
+| 软件开发 | `/#/portfolio?focus=development` |
+| 直接展示单个项目 | `/#/project-pocket-practice?focus=product` |
+| 从首页进入 | `/#/?focus=algorithm` |
+
+## 更新项目
+
+网站可以直接打开 `index.html`。更新数据需要 Node.js 22 或更高版本，无需安装第三方依赖。
+
+1. 每个项目在本地 `updates/` 放一份完整的 UTF-8 Markdown 文档，保留项目简介、现有功能与验证结果。使用 `项目名.md` 或 `项目名_YYYY-MM-DD_有更新.md`。替换旧文档时保留项目名前缀，日期和更新标记不影响链接。日织和幸福肥拜拜目前使用 `content/` 中的公开文档，若收到同名进度文档会优先采用新文档。
+2. 双击 `watch-projects.cmd`，窗口开启期间会监听文档变化并生成 `projects.generated.js`。刷新网页即可预览。也可以单次执行 `node scripts/projects.mjs`。生成失败时先检查报错，原有网站数据会保留。主动下架项目才使用 `--allow-remove`。
+3. 检查生成文件的改动，运行 `node --test scripts/projects.test.mjs`。需要检查浏览器布局时执行 `node scripts/browser-check.mjs`，可用环境变量 `CHROME_PATH` 指定浏览器程序。
+4. 将检查过的公开生成文件随网站提交到 GitHub。监听器只更新本机文件，不自动推送。原始 `updates/` 不进 Git，换电脑编辑时需单独迁移这些报告。部署静态网站时使用 Git 中的文件，避免把含有原始报告的整个工作目录直接上传。
+
+### 新项目文档示例
+
+```md
+# 项目名称｜一句话定位
+
+阶段：功能原型
+最近内容更新于 2026-12-18
+技术栈：Python、JavaScript
+
+## 项目简介
+说明谁要解决什么问题，以及项目目前能做到什么。
+
+## 本期进展
+- **功能名称** 写清楚已完成的功能和使用场景。
+
+## 验证结果
+写明实验条件、观察结果和适用范围。可使用 Markdown 表格。
+
+## 下一步
+列出尚未完成的工作。
+```
+
+只需一级项目名和简介。也识别「作品集简介」「可用于个人网站的项目简介」。其他章节按实际情况选用，包括「产品设计」「算法研究」「工程实现」「实验结果」等。每条独立功能用一行列表，表格使用带首尾竖线的写法。公开章节内只写可以展示的内容。内部核对、素材、注释与未识别标题下的内容不会发布。支持的标题集中在 `scripts/projects.mjs`。
+
+### 推荐规则
+
+`perspectives.js` 根据各视角的能力关键词、相关章节、验证材料和交付状态排序。同类信号只计一次，下一步计划不计分，综合视角兼顾覆盖面和最强方向。分数只决定浏览顺序，所有项目均可访问。卡片和详情引用同一份公开数据，现有项目可按关键词优先选取代表性原句或表格行。新项目自动使用通用封面、按相关性选择摘要。可在 `project-renderer.js` 配置专属封面与外部链接。
 
 ## 项目结构
 
 ```text
 portfolio/
+├─ updates/                 # 本地原始报告，不提交
+├─ content/                 # 暂无外部报告的公开项目说明
+├─ scripts/                 # 数据生成与测试
+├─ projects.generated.js    # 公开的项目数据，自动生成
+├─ perspectives.js          # 排序、章节优先级与摘要选取
+├─ project-renderer.js      # 卡片与详情
 ├─ images/                  # 公共素材及按项目名划分的素材目录
 ├─ pages/
 ├─ templates/

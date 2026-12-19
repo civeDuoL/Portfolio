@@ -47,13 +47,12 @@
     <section class="portfolio-heading">
       <p class="eyebrow">SELECTED PROJECTS</p>
       <h1>项目</h1>
-      <p>围绕具体项目展示研究、产品设计和开发成果。点击卡片查看完整详情。</p>
+      <p>切换视角，查看每个项目的研究、设计和开发成果。</p>
     </section>
 
-    <section class="project-section" aria-labelledby="selected-projects-title">
+    <section class="project-section" aria-label="项目列表">
       <div class="section-title-row">
-        <h2 id="selected-projects-title">项目列表</h2>
-        <span>Research · Product · Development</span>
+        <nav class="perspectives" aria-label="浏览视角"></nav>
         <div class="column-picker" role="radiogroup" aria-label="项目列表列数">
           <label>
             <input type="radio" name="columns" value="2" aria-label="两列" checked>
@@ -69,94 +68,7 @@
           </label>
         </div>
       </div>
-      <div class="project-grid">
-        <a class="project-card" href="#/project-pianote">
-          <div class="project-thumb pianote-cover pianote-cover--card" role="img" aria-label="Pianote 项目信息封面，暂无展示图">
-            <div class="pianote-cover__copy">
-              <strong>Pianote</strong>
-              <span>PIANO · MIDI · AUDIO</span>
-            </div>
-            <div class="pianote-keys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          </div>
-          <span class="project-tag">当前主线 · Windows 预览版</span>
-          <h3>Pianote</h3>
-          <p class="project-card__summary">用普通麦克风练钢琴。乐谱随演奏推进，原速练习结束后查看漏弹、多弹与起音偏差，再回到需要重练的小节。</p>
-          <ul class="project-card__tags" aria-label="Pianote 项目方向">
-            <li>实时音频</li><li>Unity / C#</li><li>Python</li><li>产品设计</li>
-          </ul>
-          <p class="project-card__result"><strong>核心成果</strong>录音回放中，跟谱分析的中位延迟降至约 122 毫秒。Windows 预览包缩小 32.1%。</p>
-        </a>
-        <a class="project-card" href="#/project-pocket-practice">
-          <div class="project-thumb text-project-cover" aria-label="ScoreTandem 项目封面">
-            <span>LOCAL AUDIO PRACTICE</span>
-            <strong>Score<wbr>Tandem</strong>
-            <small>音频 · 谱面 · 伴奏</small>
-          </div>
-          <span class="project-tag">本地可演示原型</span>
-          <h3>ScoreTandem</h3>
-          <p class="project-card__summary">把一段音频变成可跟练的谱面和伴奏。先听原曲或单独声部，再切换去目标声部的伴奏，降速并循环练习。</p>
-          <ul class="project-card__tags" aria-label="ScoreTandem 项目方向">
-            <li>音源分离</li><li>自动转写</li><li>Python</li><li>Canvas</li>
-          </ul>
-          <p class="project-card__result"><strong>核心成果</strong>支持整曲上传，为贝斯、人声、鼓、吉他和钢琴生成分声部伴奏与练习草谱。</p>
-        </a>
-        <a class="project-card" href="#/project-amt">
-          <div class="project-thumb text-project-cover cover-amt" aria-hidden="true">
-            <span>PIANO TRANSCRIPTION</span>
-            <strong>Online AMT</strong>
-            <small>混响中的起音识别</small>
-          </div>
-          <span class="project-tag">硕士开题预实验</span>
-          <h3>低延迟钢琴自动转录</h3>
-          <p class="project-card__summary">琴房里，上一颗音的余响可能盖住下一次击键。如何从连续的琴声中识别刚按下的琴键，及时输出 MIDI 起音事件？</p>
-          <ul class="project-card__tags" aria-label="低延迟钢琴自动转录 项目方向"><li>流式转录</li><li>GRU</li><li>MAESTRO</li></ul>
-          <p class="project-card__result"><strong>阶段进展</strong>在 12 首验证曲上，加入混响训练后，强混响下的起音 F1 提高了 1.51 个百分点。</p>
-        </a>
-        <a class="project-card" href="#/project-mir-agent">
-          <div class="project-thumb text-project-cover cover-mir-agent" aria-hidden="true">
-            <span>LITERATURE SEARCH</span>
-            <strong>MIR-Agent</strong>
-            <small>音乐文献检索助手</small>
-          </div>
-          <span class="project-tag">v0.4 · 本地可用</span>
-          <h3>MIR-Agent</h3>
-          <p class="project-card__summary">“怎样把歌曲里的鼓声和贝斯单独提取出来？”即使不知道英文术语 source separation，也可以用中文查找英文论文，在本地报告里核对原文和页码。</p>
-          <ul class="project-card__tags" aria-label="MIR-Agent 项目方向"><li>混合检索</li><li>多语言 E5</li><li>PDF</li></ul>
-          <p class="project-card__result"><strong>阶段进展</strong>在开发库的 10 道口语改写题中，前三篇论文的类别命中从 0 题提升至 7 题。</p>
-        </a>
-        <a class="project-card" href="#/project-musicsearch">
-          <div class="project-thumb text-project-cover cover-musicsearch" aria-hidden="true">
-            <span>MUSIC RETRIEVAL</span>
-            <strong>Music<wbr>Search</strong>
-            <small>从模糊记忆找回一首歌</small>
-          </div>
-          <span class="project-tag">研究调研与实验设计</span>
-          <h3>MusicSearch</h3>
-          <p class="project-card__summary">记得副歌的旋律，却把歌词记成了另一首歌。普通话描述、近音歌词和短哼唱互相矛盾时，怎样更快找到记忆中的那个版本？</p>
-          <ul class="project-card__tags" aria-label="MusicSearch 项目方向"><li>音乐检索</li><li>哼唱搜歌</li><li>交互设计</li></ul>
-          <p class="project-card__result"><strong>阶段进展</strong>完成文献、产品与专利调研，设计了比较固定提问与按线索可靠性追问的对照实验。</p>
-        </a>
-        <a class="project-card" href="#/project-rizhi">
-          <div class="project-thumb"><img src="images/rizhi/任务页.svg" alt="日织 PC 端项目展示图"></div>
-          <span class="project-tag">桌面软件</span>
-          <h3>日织</h3>
-          <p class="project-card__summary">面向每日规划与生活记录的 Windows 桌面软件，独立完成产品设计、核心功能开发与发布链路。</p>
-          <ul class="project-card__tags" aria-label="日织项目方向">
-            <li>Electron</li><li>产品设计</li><li>桌面应用</li><li>本地数据</li>
-          </ul>
-          <p class="project-card__result"><strong>核心成果</strong>实现任务、记录、提醒和本地数据管理的一体化桌面体验。</p>
-        </a>
-        <a class="project-card" href="#/project-bbhf">
-          <div class="project-thumb"><img src="images/bbhf/bbhf-01.svg" alt="幸福肥拜拜微信小程序 DEMO 展示图"></div>
-          <span class="project-tag">小程序 DEMO</span>
-          <h3>幸福肥拜拜</h3>
-          <p class="project-card__summary">用于验证微信小程序设计、开发、云端数据处理与上线流程的练习型项目。</p>
-          <ul class="project-card__tags" aria-label="幸福肥拜拜项目方向">
-            <li>微信小程序</li><li>CloudBase</li><li>云函数</li><li>流程验证</li>
-          </ul>
-          <p class="project-card__result"><strong>核心成果</strong>覆盖界面开发、云函数、数据库与上线准备的完整实践流程。</p>
-        </a>
-      </div>
+      <div class="project-grid" aria-live="polite"></div>
     </section>
   </main>
 
@@ -190,304 +102,16 @@
     </section>
   </main>
 
-  <main class="spa-view detail-main" data-route="project-pianote" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="pianote-case project-case">
-      <section class="work-card detail-card rizhi-hero" aria-labelledby="pianote-title">
-        <div class="work-image pianote-cover pianote-cover--hero" role="img" aria-label="Pianote 项目信息封面，暂无产品展示图">
-          <div class="pianote-cover__signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="pianote-cover__copy">
-            <span>REAL PIANO INPUT</span>
-            <strong>Pianote</strong>
-            <small>PLAY · LISTEN · RESPOND</small>
-          </div>
-          <div class="pianote-keys" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-        <div class="work-info rizhi-summary">
-          <span class="work-index">当前主线 / MIR · REAL-TIME AUDIO</span>
-          <h1 id="pianote-title">Pianote</h1>
-          <p class="project-subtitle">实时钢琴练习助手</p>
-          <p class="work-summary">用电脑麦克风收音，直接在原声钢琴上练习。把实时跟谱、演奏反馈和分段重练串成一次完整的练习流程，音频分析在 Windows 本地运行。</p>
-          <dl class="project-facts">
-            <div><dt>项目状态</dt><dd>Windows 预览版</dd></div>
-            <div><dt>核心体验</dt><dd>跟谱 · 反馈 · 重练</dd></div>
-            <div><dt>更新日期</dt><dd>2026.12.18</dd></div>
-          </dl>
-          <ul class="tech-stack" aria-label="Pianote 项目技术栈">
-            <li>Unity / C#</li><li>Python</li><li>Real-Time Audio</li><li>MatchMaker</li><li>online_amt</li>
-          </ul>
-          <p class="project-release-note">已通过随包录音回放与启动验证，正在推进 Windows 真琴验收。</p>
-        </div>
-      </section>
-
-      <section class="case-study-section case-overview" aria-labelledby="pianote-overview-title">
-        <div class="case-heading">
-          <p class="case-kicker">PRACTICE WORKFLOW</p>
-          <h2 id="pianote-overview-title">跟上演奏，<br>找到下一次练习的重点。</h2>
-        </div>
-        <div class="case-copy">
-          <p>从六首曲目中试听、收藏或按作曲家筛选。练习前先录下环境声和琴音，保存这台设备的校准档案。</p>
-          <aside class="privacy-note"><strong>当前范围</strong><span>音符反馈面向无伴奏原曲演奏；单手选项用于按谱面手别显示提示，跟谱仍参考完整曲谱。Android 平板是桌面验收后的交付目标。</span></aside>
-        </div>
-      </section>
-
-      <section class="case-study-section" aria-labelledby="pianote-features-title">
-        <div class="case-section-header">
-          <div>
-            <p class="case-kicker">CORE EXPERIENCE</p>
-            <h2 id="pianote-features-title">两种练习方式</h2>
-          </div>
-          <p>自由练习跟随演奏，原曲演奏检查音符与起音。</p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature-card"><h3>自由练习</h3><p>乐谱光标和音符瀑布流随演奏推进。可以从指定小节开始，或选一段反复练习，集中处理难点。</p></article>
-          <article class="feature-card"><h3>原曲演奏</h3><p>按曲目原速练习，实时识别音高与起音。结束后查看弹对、漏弹、多弹及起音偏早或偏晚，再从小节报告进入分段重练。</p></article>
-        </div>
-      </section>
-
-      <section class="case-study-section" aria-labelledby="pianote-tech-title">
-        <div class="case-section-header">
-          <div>
-            <p class="case-kicker">ENGINEERING</p>
-            <h2 id="pianote-tech-title">技术实现</h2>
-          </div>
-          <p>连接麦克风、模型、谱面与报告，完成本机实时处理和 Windows 打包。</p>
-        </div>
-        <div class="implementation-list">
-          <div><span>Audio pipeline</span><h3>本地实时音频链路</h3><p>Unity 负责采音、重采样、谱面和交互；本地 Python 运行音频分析，通过本机进程间传输衔接音频、模型结果与画面。</p></div>
-          <div><span>Score following</span><h3>演奏与谱面对齐</h3><p>自由练习接入上游 MatchMaker，将现场琴声与预先生成的谱面参考特征对齐，并把谱面位置映射到光标和瀑布流。</p></div>
-          <div><span>Note feedback</span><h3>音符检测与反馈</h3><p>原曲演奏接入预训练 online_amt，将琴声转成音符事件，再与谱面预期音符匹配，生成音符与起音偏差报告。</p></div>
-        </div>
-        <p class="case-source-links">上游研究与实现：<a href="https://github.com/pymatchmaker/matchmaker" target="_blank" rel="noopener noreferrer">MatchMaker</a> · <a href="https://github.com/jdasam/online_amt" target="_blank" rel="noopener noreferrer">online_amt</a></p>
-      </section>
-
-      <section class="case-study-section" aria-labelledby="pianote-validation-title">
-        <div class="case-section-header"><div><p class="case-kicker">VALIDATION &amp; DELIVERY</p><h2 id="pianote-validation-title">验证与交付进展</h2></div><p>Windows 预览版 · 测试记录截至 2026 年 12 月 14 日</p></div>
-        <div class="project-evidence-grid">
-          <article><strong>约 122 ms</strong><h3>跟谱分析中位延迟</h3><p>原为约 183–186 毫秒。以正常速度回放钢琴录音，计时至本机分析进程输出，未计入画面显示。</p></article>
-          <article><strong>0 次</strong><h3>合成环境声误触发</h3><p>四类环境声原先各触发 483–494 次位置更新，优化后均降至零。插入钢琴录音后均能恢复跟谱。</p></article>
-          <article><strong>−32.1%</strong><h3>预览构建体积</h3><p>一次打包优化：1,082.37 → 735.43 MiB。</p></article>
-        </div>
-        <p class="project-release-note">真琴验收将重点检查轻弹是否漏检、停奏后能否接续跟谱，并测量从采音到画面更新的延迟。原曲演奏仍可能把敲击声识别为琴音。</p>
-        <p class="case-source-links"><a href="#/project-amt">相关研究 · 混响中的钢琴起音识别 →</a></p>
-      </section>
-    </article>
+  <main class="spa-view detail-main" data-route="detail" tabindex="-1" hidden>
+    <div class="detail-toolbar">
+      <a class="back-button" href="#/portfolio">← 项目列表</a>
+      <nav class="perspectives" aria-label="浏览视角"></nav>
+    </div>
+    <article class="project-case"></article>
   </main>
 
-  <main class="spa-view detail-main" data-route="project-pocket-practice" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>返回上一页</button>
-    <article class="project-case">
-      <section class="work-card detail-card rizhi-hero" aria-labelledby="pocket-title">
-        <div class="work-image text-project-cover text-project-cover--hero" aria-label="ScoreTandem 项目封面，非产品截图">
-          <span>LOCAL AUDIO PRACTICE</span>
-          <strong>Score<wbr>Tandem</strong>
-          <small>音频 · 谱面 · 伴奏</small>
-          <p>Midnight Pocket · 离线示例曲</p>
-        </div>
-        <div class="work-info rizhi-summary">
-          <span class="work-index">音频处理 / 练习体验</span>
-          <h1 id="pocket-title">ScoreTandem</h1>
-          <p class="project-subtitle">把一段音频变成可跟练的谱面和伴奏</p>
-          <p class="work-summary">一个本地运行的跟谱练习器。选择示例曲，或在配置模型后导入自己的整首歌曲，沿着与音频同步的谱面练习乐器声部或跟唱。</p>
-          <dl class="project-facts">
-            <div><dt>项目状态</dt><dd>本机可运行原型</dd></div>
-            <div><dt>核心流程</dt><dd>试听 · 拆分 · 跟练</dd></div>
-            <div><dt>更新日期</dt><dd>2026.12.18</dd></div>
-          </dl>
-          <ul class="tech-stack" aria-label="ScoreTandem 技术栈"><li>Python</li><li>FFmpeg</li><li>JavaScript / Canvas</li><li>SQLite</li><li>ONNX</li></ul>
-          <p class="project-release-note">示例曲可离线体验；处理自有音频需要先配置本机推理模型。</p>
-        </div>
-      </section>
-
-      <section class="case-study-section case-overview" aria-labelledby="pocket-idea-title">
-        <div class="case-heading"><p class="case-kicker">PRACTICE WORKFLOW</p><h2 id="pocket-idea-title">从熟悉的歌曲，<br>开始一段有重点的练习。</h2></div>
-        <div class="case-copy">
-          <p>先听原曲或单独声部，听清要练的段落；再切换到去掉目标声部的伴奏，降速并循环几小节，跟着弹、唱或打。把听辨、看谱和伴奏练习放在同一条时间轴上。</p>
-          <aside class="privacy-note"><strong>多把吉他怎么练？</strong><span>保留吉他合轨，也可按左右声像拆分，或估计主奏与节奏声部，分别试听和转谱。两者重叠较多时，界面会提示待核对。</span></aside>
-        </div>
-      </section>
-
-      <section class="case-study-section" aria-labelledby="pocket-features-title">
-        <div class="case-section-header"><div><p class="case-kicker">CORE EXPERIENCE</p><h2 id="pocket-features-title">从音频到跟练素材</h2></div><p>示例演示与上传处理各有明确范围。</p></div>
-        <div class="feature-grid">
-          <article class="feature-card"><h3>离线示例曲库</h3><p>三首自制的 8 小节曲目，各有贝斯、吉他、钢琴和鼓练习版本。Midnight Pocket 另有合成哼唱，启动后即可离线体验。</p></article>
-          <article class="feature-card"><h3>导入自己的歌曲</h3><p>支持 1 秒至 10 分钟、最大 256 MiB 的 WAV 或 MP3。通过校验的贝斯、人声、鼓、吉他和钢琴轨均可单独试听或从伴奏中移除。</p></article>
-          <article class="feature-card"><h3>同步谱面与循环</h3><p>贝斯与吉他显示五线谱和动态品位谱，钢琴同步显示双谱表与 88 键瀑布流，人声显示音符块和音高曲线，鼓支持下落轨道与横向鼓谱。点击音符或小节定位，切换试听音轨保留播放位置。</p></article>
-          <article class="feature-card"><h3>伴奏与谱面导出</h3><p>下载去掉目标声部的 WAV 伴奏，或将可用谱面导出为 MIDI 和 MusicXML。</p></article>
-        </div>
-        <p class="project-release-note">上传谱面为自动生成的练习草稿，以固定 BPM 和 4/4 拍组织小节；BPM 可自动估计或手动设置。鼓转写需要额外权重，缺少时仍可试听分离鼓轨与去鼓伴奏。</p>
-      </section>
-
-      <section class="case-study-section" aria-labelledby="pocket-tech-title">
-        <div class="case-section-header"><div><p class="case-kicker">ENGINEERING</p><h2 id="pocket-tech-title">本地处理与播放同步</h2></div><p>将模型输出组织成可定位、可循环、可导出的练习材料。</p></div>
-        <div class="implementation-list">
-          <div><span>Separation</span><h3>声部分离与伴奏生成</h3><p>FFmpeg 解码后，本机模型按重叠时间窗处理长音频。合并并校验候选轨后生成独奏与伴奏。可以重做整曲分离，也可以只重做当前声部。</p></div>
-          <div><span>Transcription</span><h3>按声部组织转写</h3><p>Basic Pitch 转写贝斯并生成自动品位谱；librosa pYIN 跟踪人声参考主旋律和连续音高；ADTOF ONNX 从原混音检测五类鼓件与起音。</p></div>
-          <div><span>Synchronization</span><h3>统一录音时间轴</h3><p>原生 JavaScript 与 Canvas 以播放器录音时间驱动谱面、播放线、跳转、保调变速和小节循环。SQLite 保存任务与结果，相同音频和设置可复用处理结果。</p></div>
-        </div>
-      </section>
-
-      <section class="case-study-section" aria-labelledby="pocket-validation-title">
-        <div class="case-section-header"><div><p class="case-kicker">VALIDATION</p><h2 id="pocket-validation-title">本机样例验证</h2></div><p>2026 年 12 月 17 日 · Windows 本机验证</p></div>
-        <div class="project-evidence-grid">
-          <article><strong>40 项</strong><h3>单元测试通过</h3><p>同时通过 Python 3.10.16 环境的依赖一致性检查。</p></article>
-          <article><strong>约 14 秒</strong><h3>CPU 测试录音长度</h3><p>从这段录音生成贝斯、鼓、吉他合轨、主奏和节奏谱。</p></article>
-          <article><strong>3 种格式</strong><h3>导出验证</h3><p>已验证 WAV 伴奏、MIDI 和 MusicXML 文件下载。</p></article>
-        </div>
-        <p class="project-release-note">10 分钟是上传上限。本次验证使用短录音，分离和转写仍可能出现串音或漏检。</p>
-      </section>
-    </article>
-  </main>
-
-  <main class="spa-view detail-main" data-route="project-amt" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="project-case">
-      <section class="work-card detail-card rizhi-hero" aria-labelledby="amt-title">
-        <div class="work-image text-project-cover--hero text-project-cover cover-amt" aria-hidden="true">
-            <span>PIANO TRANSCRIPTION</span>
-            <strong>Online AMT</strong>
-            <small>混响中的起音识别</small>
-          </div>
-        <div class="work-info rizhi-summary">
-          <span class="work-index">硕士开题预实验</span>
-          <h1 id="amt-title">低延迟钢琴自动转录</h1>
-          <p class="project-subtitle">混响中的起音识别</p>
-          <p class="work-summary">琴房里，上一颗音的余响可能盖住下一次击键。如何从连续的琴声中识别刚按下的琴键，及时输出 MIDI 起音事件？</p>
-          <dl class="project-facts">
-            <div><dt>更新日期</dt><dd>2026.12.18</dd></div>
-          </dl>
-          <ul class="tech-stack"><li>流式转录</li><li>GRU</li><li>MAESTRO</li></ul>
-          <p class="case-source-links"><a href="#/project-pianote">相关应用 · Pianote →</a></p>
-        </div>
-      </section>
-      <section class="case-study-section" aria-labelledby="amt-study">
-        <div class="case-section-header">
-          <div><p class="case-kicker">PIANO TRANSCRIPTION</p><h2 id="amt-study">混响训练能改善识别吗？</h2></div>
-          <p>Low-Latency Robust Online AMT 已接入预训练 RTT 模型进行流式评估与单曲回放。另训练两个短窗单向 GRU，比较基础方案 A0 与加入模拟混响的 A1。</p>
-        </div>
-        <div class="project-evidence-grid">
-          <article><strong>12 首</strong><h3>MAESTRO 验证曲</h3><p>每首曲子分别加入 5 个强混响房间响应。同一琴键的起音误差在 30 毫秒内算作匹配，逐曲计算 F1 后取平均。</p></article>
-          <article><strong>+1.51 个百分点</strong><h3>强混响下的起音 F1</h3><p>在各自选定的阈值下，A0 为 31.60%，A1 为 33.11%。误报也有所增加，增益随阈值变化。</p></article>
-          <article><strong>−0.44 个百分点</strong><h3>原录音上的起音 F1</h3><p>A0 为 53.33%，A1 为 52.89%。混响条件下的改善没有延续到原录音。</p></article>
-        </div>
-        <p class="project-release-note">起音时间戳的准确度无法说明系统多久才发出事件。下一步将验证知识蒸馏，并在训练未见的房间中测试能否在 100 毫秒内正确响应。正式测试集尚未运行。</p>
-      </section>
-    </article>
-  </main>
-
-  <main class="spa-view detail-main" data-route="project-mir-agent" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="project-case">
-      <section class="work-card detail-card rizhi-hero" aria-labelledby="mir-agent-title">
-        <div class="work-image text-project-cover--hero text-project-cover cover-mir-agent" aria-hidden="true">
-            <span>LITERATURE SEARCH</span>
-            <strong>MIR-Agent</strong>
-            <small>音乐文献检索助手</small>
-          </div>
-        <div class="work-info rizhi-summary">
-          <span class="work-index">v0.4 · 本地可用</span>
-          <h1 id="mir-agent-title">MIR-Agent</h1>
-          <p class="project-subtitle">音乐文献检索助手</p>
-          <p class="work-summary">“怎样把歌曲里的鼓声和贝斯单独提取出来？”即使不知道英文术语 source separation，也可以用中文查找英文论文，在本地报告里核对原文和页码。</p>
-          <dl class="project-facts">
-            <div><dt>更新日期</dt><dd>2026.12.18</dd></div>
-          </dl>
-          <ul class="tech-stack"><li>混合检索</li><li>多语言 E5</li><li>PDF</li></ul>
-          <p class="case-source-links"><a href="https://github.com/civeDuoL/MIR-Agent">查看 GitHub 源码 ↗</a></p>
-        </div>
-      </section>
-      <section class="case-study-section" aria-labelledby="mir-agent-study">
-        <div class="case-section-header">
-          <div><p class="case-kicker">LITERATURE SEARCH</p><h2 id="mir-agent-study">换成口语，还能找到论文吗？</h2></div>
-          <p>对 74 份文献的 721 页正文建立 6,181 个段落向量，按论文合并关键词与多语言 E5 排名。前三篇中至少一篇属于预期类别即为命中。</p>
-        </div>
-        <div class="project-evidence-grid">
-          <article><strong>8 / 8</strong><h3>标准术语</h3><p>关键词和混合检索均命中全部 8 题。</p></article>
-          <article><strong>7 / 10</strong><h3>口语改写</h3><p>关键词检索未命中，混合检索命中 7 题。前两组题参与过调试。</p></article>
-          <article><strong>4 / 6</strong><h3>追加问题</h3><p>固定排序规则后追加 6 题，关键词检索未命中，混合检索命中 4 题。</p></article>
-        </div>
-        <p class="project-release-note">开发库偏重钢琴，类别命中仍需回到原文核对。建好索引后可离线运行，在命中论文内继续检索段落。自动模式在向量索引失效时回退到关键词检索。扫描页需另做文字识别。</p>
-      </section>
-    </article>
-  </main>
-
-  <main class="spa-view detail-main" data-route="project-musicsearch" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="project-case">
-      <section class="work-card detail-card rizhi-hero" aria-labelledby="musicsearch-title">
-        <div class="work-image text-project-cover--hero text-project-cover cover-musicsearch" aria-hidden="true">
-            <span>MUSIC RETRIEVAL</span>
-            <strong>Music<wbr>Search</strong>
-            <small>从模糊记忆找回一首歌</small>
-          </div>
-        <div class="work-info rizhi-summary">
-          <span class="work-index">研究调研与实验设计</span>
-          <h1 id="musicsearch-title">MusicSearch</h1>
-          <p class="project-subtitle">从模糊记忆找回一首歌</p>
-          <p class="work-summary">记得副歌的旋律，却把歌词记成了另一首歌。普通话描述、近音歌词和短哼唱互相矛盾时，怎样更快找到记忆中的那个版本？</p>
-          <dl class="project-facts">
-            <div><dt>更新日期</dt><dd>2026.12.18</dd></div>
-          </dl>
-          <ul class="tech-stack"><li>音乐检索</li><li>哼唱搜歌</li><li>交互设计</li></ul>
-
-        </div>
-      </section>
-      <section class="case-study-section" aria-labelledby="musicsearch-study">
-        <div class="case-section-header">
-          <div><p class="case-kicker">MUSIC RETRIEVAL</p><h2 id="musicsearch-study">“歌对了，但唱的人不对。”</h2></div>
-          <p>找出歌名和找回某次录音是两种目标。研究方案保留已经确认的作品，继续寻找其他版本，并比较三种补充线索的方式。</p>
-        </div>
-        <div class="project-evidence-grid">
-          <article><strong>追问</strong><h3>哪些线索更可靠？</h3><p>对比固定顺序提问与按已有线索的可靠性选择问题，记录用户能回答多少问题。</p></article>
-          <article><strong>哼唱</strong><h3>能再哼一段吗？</h3><p>当歌词可能记错时，让用户补充一段旋律，观察目标录音能否进入前三名。</p></article>
-          <article><strong>试听</strong><h3>是这个版本吗？</h3><p>播放候选片段，在相同时间或轮次限制下，比较找回目标录音所需的时间。</p></article>
-        </div>
-        <p class="project-release-note">目前完成了调研和实验设计，尚无原型或实测结果。下一步核验曲库授权与覆盖率，手工分析 50 个案例中的错记方式，再搭建单轮检索原型。</p>
-      </section>
-    </article>
-  </main>
-
-  <main class="spa-view detail-main" data-route="project-bbhf" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="work-card detail-card">
-      <div class="work-image game contain-image project-gallery" data-project-gallery>
-        <div class="project-gallery__track">
-          <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-01.svg" alt="幸福肥拜拜运动打卡小程序展示图 01" draggable="false"></figure>
-          <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-02.svg" alt="幸福肥拜拜运动打卡小程序展示图 02" draggable="false"></figure>
-          <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-03.svg" alt="幸福肥拜拜运动打卡小程序展示图 03" draggable="false"></figure>
-          <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-04.svg" alt="幸福肥拜拜运动打卡小程序展示图 04" draggable="false"></figure>
-        </div>
-        <button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
-        <button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
-        <div class="project-gallery__dots" aria-label="项目展示图片位置">
-          <span class="project-gallery__dot active" aria-label="当前为第 1 张图片"></span>
-          <span class="project-gallery__dot" aria-label="第 2 张图片"></span>
-          <span class="project-gallery__dot" aria-label="第 3 张图片"></span>
-          <span class="project-gallery__dot" aria-label="第 4 张图片"></span>
-        </div>
-      </div>
-      <div class="work-info">
-        <span class="work-index">流程验证 DEMO / WECHAT MINI PROGRAM</span>
-        <h1>“幸福肥拜拜”小程序 DEMO</h1>
-        <div class="work-detail"><h3>项目定位</h3><p>这是一个用于验证微信小程序开发全流程的练习型 DEMO，以情侣和家庭成员的运动打卡场景为载体，完成页面、交互与云端数据链路的实践。</p></div>
-        <div class="work-detail"><h3>能力验证</h3><p>通过这个 DEMO，我熟悉了从需求拆解、界面设计与组件开发，到真机调试、云函数与数据库处理、服务器及云环境配置，再到提审上线准备的完整路径，能够快速进入小程序相关岗位的实际工作流程。</p></div>
-        <ul class="tech-stack" aria-label="幸福肥拜拜项目技术栈">
-          <li>微信开发者工具</li>
-          <li>JavaScript</li>
-          <li>CloudBase</li>
-          <li>云函数</li>
-          <li>云数据库</li>
-        </ul>
-        <a class="project-link" href="https://github.com/LouDev1c/ByeByeHappinessFat" target="_blank" rel="noopener noreferrer">查看 DEMO 源码 <span>↗</span></a>
-      </div>
-    </article>
-  </main>
-
-  <main class="spa-view detail-main" data-route="project-rizhi" tabindex="-1" hidden>
-    <button class="back-button" type="button" data-back>← 返回上一页</button>
-    <article class="rizhi-case">
-      <section class="work-card detail-card rizhi-hero" aria-labelledby="rizhi-title">
-        <div class="work-image game alt contain-image project-gallery" data-project-gallery>
+  <template id="gallery-rizhi">
+<div class="work-image game alt contain-image project-gallery" data-project-gallery>
           <div class="project-gallery__track">
             <figure class="project-gallery__slide" data-caption="任务页 · 按日期查看、编辑与完成当天任务"><img src="images/rizhi/任务页.svg" alt="日织任务页：按日期管理当天任务" draggable="false"></figure>
             <figure class="project-gallery__slide" data-caption="每日安排 · 批量创建课表与日常计划"><img src="images/rizhi/每日安排.svg" alt="日织每日安排页：批量创建课表与每日计划" draggable="false"></figure>
@@ -506,74 +130,29 @@
           </div>
           <p class="project-gallery__caption" aria-live="polite"></p>
         </div>
-        <div class="work-info rizhi-summary">
-          <span class="work-index">桌面应用 / ELECTRON APP</span>
-          <h1 id="rizhi-title">日织</h1>
-          <p class="work-summary">一款面向每日任务规划与生活记录的自律桌面软件，把一天开始前的安排、进行中的节奏提醒与结束后的记录串成轻量而完整的日常流程。</p>
-          <dl class="project-facts">
-            <div><dt>项目定位</dt><dd>自律与日常管理</dd></div>
-            <div><dt>运行平台</dt><dd>Windows 桌面端</dd></div>
-            <div><dt>数据策略</dt><dd>本地优先，不采集隐私</dd></div>
-          </dl>
-          <ul class="tech-stack" aria-label="项目技术栈">
-            <li>Electron</li>
-            <li>JavaScript</li>
-            <li>Local JSON</li>
-            <li>Tesseract.js</li>
-            <li>SheetJS</li>
-          </ul>
-          <div class="project-actions">
-            <a class="project-link" href="https://rizhi-7jb.pages.dev/" target="_blank" rel="noopener noreferrer">访问 Website 版 <span>↗</span></a>
-            <a class="project-link secondary" href="https://github.com/civeDuoL/RiZhi-Website" target="_blank" rel="noopener noreferrer">Website GitHub 仓库 <span>↗</span></a>
-            <a class="project-link secondary" href="https://github.com/civeDuoL/RiZhi-Windows" target="_blank" rel="noopener noreferrer">Windows GitHub 仓库 <span>↗</span></a>
-          </div>
+  </template>
+  <template id="gallery-bbhf">
+<div class="work-image game contain-image project-gallery" data-project-gallery>
+        <div class="project-gallery__track">
+          <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-01.svg" alt="幸福肥拜拜运动打卡小程序展示图 01" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-02.svg" alt="幸福肥拜拜运动打卡小程序展示图 02" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-03.svg" alt="幸福肥拜拜运动打卡小程序展示图 03" draggable="false"></figure>
+          <figure class="project-gallery__slide"><img src="images/bbhf/bbhf-04.svg" alt="幸福肥拜拜运动打卡小程序展示图 04" draggable="false"></figure>
         </div>
-      </section>
+        <button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
+        <button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
+        <div class="project-gallery__dots" aria-label="项目展示图片位置">
+          <span class="project-gallery__dot active" aria-label="当前为第 1 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 2 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 3 张图片"></span>
+          <span class="project-gallery__dot" aria-label="第 4 张图片"></span>
+        </div>
+      </div>
+  </template>
 
-      <section class="case-study-section case-overview" aria-labelledby="rizhi-overview-title">
-        <div class="case-heading">
-          <p class="case-kicker">01 / PRODUCT IDEA</p>
-          <h2 id="rizhi-overview-title">从“安排”到“复盘”，<br>把完整的一天织起来。</h2>
-        </div>
-        <div class="case-copy">
-          <p>日织从真实的日常节奏出发：早上确定今天要做什么，过程中通过提醒保持工作、学习与休息的平衡，晚上再记录实际发生的事情。界面尽量减少干扰，让任务和记录回到“今天”本身。</p>
-          <aside class="privacy-note"><strong>Local-first</strong><span>任务、记录和设置默认保存在本地文件中，软件不采集用户隐私信息。</span></aside>
-        </div>
-      </section>
-
-      <section class="case-study-section" aria-labelledby="rizhi-features-title">
-        <div class="case-section-header">
-          <div>
-            <p class="case-kicker">02 / CORE EXPERIENCE</p>
-            <h2 id="rizhi-features-title">核心体验</h2>
-          </div>
-          <p>围绕任务、记录、提醒和数据管理构成四个彼此衔接的模块。</p>
-        </div>
-        <div class="feature-grid">
-          <article class="feature-card"><span>01</span><h3>每日任务</h3><p>按日期查看和编辑当天安排，既能快速新增单条任务，也能批量创建课表或每日计划，并支持复用前一天安排。</p></article>
-          <article class="feature-card"><span>02</span><h3>生活记录</h3><p>按日期填写每天实际发生的事情，同时支持从表格文件的记录内容或批注中导入，减少重复整理。</p></article>
-          <article class="feature-card"><span>03</span><h3>节奏提醒</h3><p>分别设置课程提醒，以及工作与学习提醒时间，让计划不只停留在清单中，也参与一天的实际节奏。</p></article>
-          <article class="feature-card"><span>04</span><h3>数据控制</h3><p>清楚展示数据与设置文件路径，可自定义数据文件夹，并为单日删除和全部重置提供二次确认。</p></article>
-        </div>
-      </section>
-
-      <section class="case-study-section" aria-labelledby="rizhi-tech-title">
-        <div class="case-section-header">
-          <div>
-            <p class="case-kicker">03 / IMPLEMENTATION</p>
-            <h2 id="rizhi-tech-title">技术实现</h2>
-          </div>
-          <p>以桌面端体验为核心，兼顾多源内容导入和可迁移的本地数据结构。</p>
-        </div>
-        <div class="implementation-list">
-          <div><span>Desktop</span><h3>Electron 桌面客户端</h3><p>基于 Electron 与 JavaScript 构建，通过 electron-builder 输出 Windows x64 安装程序。</p></div>
-          <div><span>Import</span><h3>表格、PDF 与图片解析</h3><p>引入 SheetJS、pdf-parse、Tesseract.js 与 Sharp，为课表和记录的多来源导入提供解析能力。</p></div>
-          <div><span>Storage</span><h3>按月组织的本地数据</h3><p>任务与记录按月写入 JSON 文件，设置独立保存；用户可以修改存储位置，便于归档、备份与迁移。</p></div>
-        </div>
-      </section>
-    </article>
-  </main>
-
+  <script src="projects.generated.js"></script>
+  <script src="perspectives.js"></script>
+  <script src="project-renderer.js"></script>
   <script src="project-gallery.js"></script>
   <script src="page-transition.js"></script>
 </body>

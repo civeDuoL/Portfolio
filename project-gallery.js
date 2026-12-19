@@ -1,4 +1,4 @@
-document.querySelectorAll('[data-project-gallery]').forEach((gallery) => {
+function initGallery(gallery) {
 	const track = gallery.querySelector('.project-gallery__track');
 	const slides = Array.from(gallery.querySelectorAll('.project-gallery__slide'));
 	const dots = Array.from(gallery.querySelectorAll('.project-gallery__dot'));
@@ -26,4 +26,6 @@ document.querySelectorAll('[data-project-gallery]').forEach((gallery) => {
 	nextButton.addEventListener('click', () => showSlide(currentIndex + 1));
 
 	showSlide(0);
-});
+}
+
+document.querySelectorAll('[data-project-gallery]').forEach(initGallery);

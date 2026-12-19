@@ -1,0 +1,113 @@
+import { spawn } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const dir = mkdtempSync(join(tmpdir(), 'portfolio-check-'));
+const chrome = spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  ['--headless', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-pipe', 'about:blank'],
+  { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
+const pending = new Map();
+const errors = [];
+let counter = 0, buffer = '', sessionId;
+chrome.stdio[4].setEncoding('utf8').on('data', chunk => {
+  const parts = (buffer + chunk).split('\0');
+  buffer = parts.pop();
+  for (const message of parts) {
+    const event = JSON.parse(message);
+    if (event.method === 'Runtime.exceptionThrown') errors.push(event.params.exceptionDetails.exception.description);
+    if (event.id) {
+      pending.get(event.id)?.(event);
+      pending.delete(event.id);
+    }
+  }
+});
+async function send(method, params = {}) {
+  const id = ++counter;
+  const response = new Promise(resolve => pending.set(id, resolve));
+  chrome.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+  const { result, error } = await response;
+  if (error) throw Error(error.message);
+  return result;
+}
+async function evaluate(expression) {
+  const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  if (res.exceptionDetails) throw Error(res.exceptionDetails.exception.description);
+  return res.result.value;
+}
+const settle = 'new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))';
+async function act(command) {
+  await evaluate(command + ';' + settle);
+  assert.deepEqual(errors, []);
+}
+async function snap(name) {
+  if (process.argv.includes('--screenshots')) {
+    const { data } = await send('Page.captureScreenshot');
+    writeFileSync(join(dir, name + '.png'), Buffer.from(data, 'base64'));
+  }
+}
+const timer = setTimeout(() => chrome.kill(), 60000);
+try {
+  const { targetInfos } = await send('Target.getTargets');
+  const page = targetInfos.find(t => t.type === 'page');
+  sessionId = (await send('Target.attachToTarget', { targetId: page.targetId, flatten: true })).sessionId;
+  await send('Runtime.enable');
+  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await send('Page.navigate', { url: new URL('../index.html#/portfolio?focus=algorithm', import.meta.url).href });
+  await evaluate('document.readyState==="complete" ? true : new Promise(resolve=>window.addEventListener("load",()=>resolve(true)))');
+  await act('void 0');
+  const count = await evaluate('projects.length');
+  console.log(dir, count);
+  for (const width of [1440, 390, 320, 768]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 990, deviceScaleFactor: 1, mobile: false });
+    await act('location.hash="/portfolio?focus=algorithm"');
+    for (const focus of ['algorithm','product','development','all']) {
+      await act(`document.querySelector('.portfolio-main [data-focus="${focus}"]').click()`);
+      assert.equal(await evaluate('document.querySelectorAll(".project-card").length'), count);
+      assert.equal(await evaluate('document.querySelector(".portfolio-main [aria-current]").dataset.focus'), focus);
+      assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), 2);
+      if (focus === 'algorithm') await snap('cards' + width);
+      for (const n of [3,4,2]) {
+        await act(`document.querySelector('.column-picker [value="${n}"]').click()`);
+        assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), n);
+        assert.ok(await evaluate('document.body.scrollWidth <= document.documentElement.clientWidth'));
+      }
+      await act('document.querySelector(".project-card").click()');
+      assert.equal(await evaluate('document.querySelector(".detail-main [aria-current]").dataset.focus'), focus);
+      if (focus === 'product') await snap('product' + width);
+      if (focus === 'development' && await evaluate('!!document.querySelector(".project-case .project-gallery")')) {
+        await act('document.querySelector(".project-case .project-gallery__arrow--next").click()');
+        assert.equal(await evaluate('document.querySelectorAll(".project-case .project-gallery__dot")[1].classList.contains("active")'), true);
+      }
+      await act('document.querySelector(".back-button").click()');
+      assert.equal(await evaluate('document.querySelector(".portfolio-main [aria-current]").dataset.focus'), focus);
+    }
+    for (let i = 0; i < count; i++) {
+      await act(`document.querySelectorAll(".project-card")[${i}].click()`);
+      const full = await evaluate('document.body.scrollWidth');
+      assert.ok(full <= await evaluate('document.documentElement.clientWidth'), 'overflow ' + width + ' ' + await evaluate('location.hash'));
+      assert.ok(await evaluate('document.querySelector(".project-case h1").innerText'));
+      await act('document.querySelector(".chapter-links button")?.click()');
+      await act('document.querySelector(".back-button").click()');
+    }
+    console.log('passed', width);
+  }
+  await act('location.hash="/project-pocket-practice?focus=product"');
+  assert.equal(await evaluate('document.querySelector(".project-case h1").innerText'), 'ScoreTandem');
+  await act('document.querySelector(".brand").click()');
+  assert.equal(await evaluate('location.hash'), '#/?focus=product');
+  await act('document.querySelector(".primary-action").click()');
+  assert.equal(await evaluate('location.hash'), '#/portfolio?focus=product');
+  await act(`document.querySelector('.column-picker [value="4"]').click()`);
+  await act('document.querySelector(".project-card").click()');
+  await act(`document.querySelector('.detail-main [data-focus="development"]').click()`);
+  await act('document.querySelector(".back-button").click()');
+  assert.equal(await evaluate('location.hash'), '#/portfolio?focus=development');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), 4);
+  await act('location.hash="/portfolio?focus=unknown"');
+  assert.equal(await evaluate('document.querySelector(".portfolio-main [aria-current]").dataset.focus'), 'all');
+} finally {
+  clearTimeout(timer);
+  chrome.kill();
+}
