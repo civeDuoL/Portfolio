@@ -94,16 +94,17 @@ test('视角独立改变正文和摘要，未来计划不计分，源对象不�
     assert.equal(view.highlight.kind, role);
     assert.equal(view.sections.at(-1).kind, 'limits');
   }
-  assert.deepEqual(recommendations([project], 'algorithm')[0].tags.includes('模型训练'), false);
+  assert.deepEqual(recommendations([project], 'algorithm'), []);
+  assert.equal(recommendations([project], 'all')[0].tags.includes('模型训练'), false);
   assert.equal(JSON.stringify(project), before);
 });
 
 test('报告里的表格修改直接反映到卡片和详情，一份数据支持四种视角', () => {
-  const report = sample + '\n## 验证结果\n| 改进项 | 结果 | 范围 |\n|---|---|---|\n| 跟谱响应 | 95 毫秒 | 回放 |';
+  const report = sample + '\n## 算法研究\n实现流式谱面对齐。\n## 验证结果\n| 改进项 | 结果 | 范围 |\n|---|---|---|\n| 跟谱响应 | 95 毫秒 | 回放 |';
   const p = parseReport('Pianote.md', report);
   for (const role of ['all','algorithm','product','development']) {
     const list = recommendations([empty, p], role);
-    assert.equal(list.length, 2);
+    assert.equal(list.length, role === 'all' ? 2 : 1);
     const view = list.find(x => x.id === 'pianote');
     assert.ok(JSON.stringify(view.sections).includes('95 毫秒'));
     if (role === 'algorithm' || role === 'all') assert.match(view.highlight.text, /95 毫秒。回放/);
@@ -117,7 +118,7 @@ test('既有链接保持兼容，生成文件不包含内部资料', () => {
 });
 
 test('计划、否定和限制仍在详情中显示，不因技术词获得能力标签或占据摘要', () => {
-  const report = '# 演示\n## 项目简介\n尚无功能原型。\n## 本期进展\n- **部署** 尚未完成部署。\n- 计划加入单元测试。\n- 支持本地存储。';
+  const report = '# 演示\n## 项目简介\n尚无功能原型。\n## 工程实现\n- **部署** 尚未完成部署。\n- 计划加入单元测试。\n- 支持本地存储。';
   const p = parseReport('Demo.md', report);
   const [view] = recommendations([p], 'development');
   assert.deepEqual(view.tags, ['本地数据']);
@@ -126,7 +127,7 @@ test('计划、否定和限制仍在详情中显示，不因技术词获得能�
 });
 
 test('不同岗位下的章节地址不受重排影响，同类章节可单独分享', () => {
-  const p = parseReport('Demo.md', sample + '\n## 技术架构\n完成后端接口开发。');
+  const p = parseReport('Demo.md', sample + '\n## 技术架构\n完成后端接口开发。\n## 算法研究\n实现流式转录。');
   const links = role => recommendations([p], role)[0].sections.map(s => [s.title, s.chapter]).sort();
   assert.deepEqual(links('development'), links('product'));
   assert.deepEqual(links('all'), links('algorithm'));
@@ -145,4 +146,24 @@ test('代码块内的标题和未闭合代码块不进入公开数据', () => {
   const p = parseReport('Demo.md', sample + '\n~~~md\n## 验证结果\n非公开样例\n~~~\n## 本期进展\n完成发布。\n```\n仅供内部复核');
   assert.doesNotMatch(JSON.stringify(p), /非公开样例|仅供内部复核/);
   assert.match(JSON.stringify(p), /完成发布/);
+});
+
+test('已明确的项目方向不受其他方向的关键词或排名加分影响', () => {
+  const rich = sample + '\n## 算法研究\n训练模型并完成实验评估。';
+  const projects = ['日织', '幸福肥拜拜', 'MIR-Agent', '低延迟钢琴自动转录'].map(name => parseReport(name + '.md', rich));
+  const ids = role => recommendations(projects, role).map(p => p.id).sort();
+  assert.deepEqual(ids('all'), ['amt', 'bbhf', 'mir-agent', 'rizhi']);
+  assert.deepEqual(ids('algorithm'), ['amt', 'mir-agent']);
+  assert.deepEqual(ids('product'), ['bbhf', 'rizhi']);
+  assert.deepEqual(ids('development'), ['bbhf', 'mir-agent', 'rizhi']);
+});
+
+test('新增项目按实际内容进入相关视角，弱关联和无关项目只进综合', () => {
+  const weak = parseReport('Weak.md', '# 练习记录\n## 项目简介\n生成报告。\n## 下一步\n实现模型训练并开发客户端。');
+  const strong = parseReport('Strong.md', '# 检索\n## 项目简介\n实现混合检索，测量召回率。');
+  const items = [empty, weak, strong];
+  assert.equal(recommendations(items, 'all').length, 3);
+  assert.deepEqual(recommendations(items, 'algorithm').map(p => p.id), ['strong']);
+  assert.deepEqual(recommendations(items, 'product'), []);
+  assert.deepEqual(recommendations(items, 'development'), []);
 });

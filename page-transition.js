@@ -1,19 +1,19 @@
 const perspectives = {
-  all: { label: '综合', intro: '从音乐算法到产品设计与软件开发，按综合表现展示全部项目。' },
+  all: { label: '综合', intro: '音乐算法、产品设计与软件开发' },
   algorithm: {
-    label: '算法研究', intro: '优先展示模型训练、实验对照和评估结果。',
+    label: '算法研究', intro: '模型训练、实验对照与评估结果',
     about: '我关注机器如何听懂音乐，研究钢琴起音识别、实时跟谱和音乐信息检索。评估时，我会对照不同录音条件，分别检查准确率、误报和响应延迟。',
     title: '理解琴声，<br>验证算法。',
     lead: '我研究音乐信息检索与实时音频分析，<br>关注模型在混响、噪声和延迟约束下的表现。'
   },
   product: {
-    label: '产品设计', intro: '优先展示用户需求、交互流程和产品设计决策。',
+    label: '产品设计', intro: '用户需求、交互流程与产品设计决策',
     about: '我从实际操作中的困难出发设计功能。比如练琴者看到错误报告后，怎样直接回到出错的小节？我把报告、选段和重练连成了一条操作路径。',
     title: '从使用场景出发，<br>设计产品体验。',
     lead: '我从练琴、找歌与日常规划中的具体问题出发，<br>设计交互流程，把产品想法做成可体验的原型。'
   },
   development: {
-    label: '软件开发', intro: '优先展示技术实现、工程验证与软件交付。',
+    label: '软件开发', intro: '技术实现、工程验证与软件交付',
     about: '我开发桌面软件和实时音频应用，做过本地数据管理、跨进程音频处理与 Windows 打包发布，关注软件在真实设备上的运行表现。',
     title: '构建应用，<br>让技术落地。',
     lead: '我开发桌面应用和实时音频系统，<br>从数据处理、界面交互到打包发布。'
@@ -41,16 +41,42 @@ function routeLink(route, role, chapter) {
       '<a data-focus="' + key + '">' + value.label + '</a>').join('');
   }
 
+  const contact = document.querySelector('.wechat-contact');
+  const trigger = contact.querySelector('button');
   const wechat = document.getElementById('wechat');
-  document.querySelector('.wechat-contact').onclick = () => wechat.showModal();
+  function showWechat(visible) {
+    wechat.hidden = !visible;
+    trigger.setAttribute('aria-expanded', String(visible));
+    if (!visible) return;
+    const box = contact.getBoundingClientRect();
+    const width = wechat.offsetWidth;
+    const center = box.left + (box.width - width) / 2;
+    const left = Math.min(center, document.documentElement.clientWidth - width - 12);
+    wechat.style.left = (Math.max(12, left) - box.left) + 'px';
+    const header = document.querySelector('.site-header').offsetHeight;
+    wechat.classList.toggle('below', box.top - header < wechat.offsetHeight && innerHeight - box.bottom > box.top - header);
+  }
+  contact.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') showWechat(true);
+  });
+  contact.addEventListener('pointerleave', event => {
+    if (event.pointerType === 'mouse') showWechat(false);
+  });
+  trigger.onclick = event => showWechat(event.pointerType === 'mouse' || wechat.hidden);
+  trigger.onblur = () => showWechat(false);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !wechat.hidden) showWechat(false);
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!wechat.hidden && !contact.contains(event.target)) showWechat(false);
+  });
+  window.addEventListener('resize', () => { if (!wechat.hidden) showWechat(true); });
   const manual = document.getElementById('manual-copy');
   const message = document.querySelector('.copy-feedback');
   let timeout;
-  for (const dialog of [wechat, manual]) {
-    dialog.addEventListener('click', event => {
-      if (event.target === dialog) dialog.close();
-    });
-  }
+  manual.addEventListener('click', event => {
+    if (event.target === manual) manual.close();
+  });
 
   let current;
   let returnCard;
@@ -108,15 +134,23 @@ function routeLink(route, role, chapter) {
     try { route = decodeURIComponent(route); } catch { route = ''; }
     const params = new URLSearchParams(query);
     const requested = params.get('focus');
-    const role = Object.hasOwn(perspectives, requested) ? requested : 'all';
+    let role = Object.hasOwn(perspectives, requested) ? requested : 'all';
+    let list = recommendations(projects, role);
+    let project = list.find(p => route === 'project-' + p.id);
+    // Previously shared links may ask for a direction this project no longer covers.
+    if (!project && role !== 'all' && projects.some(p => route === 'project-' + p.id)) {
+      role = 'all';
+      list = recommendations(projects, role);
+      project = list.find(p => route === 'project-' + p.id);
+      history.replaceState(history.state, '', routeLink(route, role, params.get('chapter')));
+    }
     const mode = perspectives[role];
-    const list = recommendations(projects, role);
-    const project = list.find(p => route === 'project-' + p.id);
     const page = project ? 'detail' : ['portfolio', 'about'].includes(route) ? route : 'home';
     if (page === 'home') route = '';
     const chapter = project?.sections.find(s => s.chapter === params.get('chapter'))?.chapter;
     current = { page, route, role, chapter };
-    for (const dialog of [wechat, manual]) if (dialog.open) dialog.close();
+    if (manual.open) manual.close();
+    if (!wechat.hidden) showWechat(false);
     if (previous?.route === route && previous.role === role) {
       if (chapter) revealChapter(chapter);
       else if (previous.chapter) {
@@ -145,13 +179,15 @@ function routeLink(route, role, chapter) {
       link.textContent = item.name + ' ↗';
       return link;
     }));
-    document.querySelector('.portfolio-heading p:last-child').textContent = mode.intro;
+    document.querySelector('.portfolio-heading p:last-child').textContent = list.length + ' 个项目 · ' + mode.intro;
     if (project) renderDetail(project, role, list);
     if (page === 'portfolio') renderCards(list, role);
     document.querySelectorAll('.brand, [data-nav], .hero-actions a, .detail-toolbar .back-button, .project-actions a[href^="#/"]').forEach(link => {
       link.href = routeLink(link.getAttribute('href').slice(2).split('?')[0], role);
     });
     for (const link of document.querySelectorAll('[data-focus]')) {
+      link.hidden = Boolean(project && link.closest('.detail-toolbar') &&
+        link.dataset.focus !== 'all' && !project.roles.includes(link.dataset.focus));
       link.href = routeLink(route, link.dataset.focus);
       if (link.dataset.focus === role) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');

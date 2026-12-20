@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="format-detection" content="telephone=no,email=no">
   <meta name="description" content="卢鸿宇的个人项目作品集，展示 MIR、音频算法、产品设计与软件开发实践。">
   <title>卢鸿宇｜个人作品集</title>
   <link rel="stylesheet" href="style.css">
@@ -91,9 +92,21 @@
         <div class="contact-block">
           <h2>联系方式</h2>
           <div class="contact-links">
-            <a href="tel:13293078065">手机号：13293078065</a>
-            <a href="mailto:1021382129@qq.com">邮箱：1021382129@qq.com</a>
-            <button type="button" class="wechat-contact" aria-haspopup="dialog" aria-controls="wechat">微信二维码 ↗</button>
+            <span>手机号：13293078065</span>
+            <span>邮箱：1021382129@qq.com</span>
+            <div class="wechat-contact">
+              <button type="button" aria-expanded="false" aria-controls="wechat">
+                微信号：A13293078065
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M0 0h7v7H0zM2 2v3h3V2zM9 0h7v7H9zM11 2v3h3V2zM0 9h7v7H0zM2 11v3h3v-3z"/>
+                  <path d="M9 9h3v3H9zM14 9h2v5h-2zM9 14h5v2H9z"/>
+                </svg>
+                <span class="visually-hidden">，查看微信二维码</span>
+              </button>
+              <div id="wechat" hidden>
+                <img src="images/common/qrcode.svg" alt="微信二维码" loading="lazy">
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -113,12 +126,6 @@
     <article class="project-case"></article>
   </main>
 
-  <dialog id="wechat" aria-labelledby="wechat-title">
-    <h2 id="wechat-title">微信联系</h2>
-    <img src="images/common/qrcode.svg" alt="微信二维码" loading="lazy">
-    <p>微信号　A13293078065</p>
-    <form method="dialog"><button autofocus>关闭</button></form>
-  </dialog>
   <dialog id="manual-copy" aria-labelledby="copy-title">
     <h2 id="copy-title">手动复制链接</h2>
     <input type="text" readonly aria-label="链接" autofocus>

@@ -575,9 +575,26 @@ button {
 .profile-list dd { margin: 0; color: var(--ink-soft); }
 .contact-block { margin-top: 30px; }
 .contact-block h2 { margin: 0 0 12px; font-size: 15px; }
-.contact-links { display: flex; flex-wrap: wrap; gap: 9px; }
-.contact-links a, .contact-links button { padding: 8px 12px; border: 1px solid rgba(102, 87, 232, .12); border-radius: 9px; background: rgba(102, 87, 232, .06); color: var(--ink-soft); font-size: 13px; }
-.contact-links :is(a,button):hover { color: var(--primary-strong); border-color: var(--line-strong); transform: translateY(-2px); }
+.contact-links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; font-size: 14px; color: var(--ink-soft); }
+.contact-links > span { overflow-wrap: anywhere; user-select: text; }
+.wechat-contact { position: relative; width: fit-content; }
+.wechat-contact button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.wechat-contact svg, .wechat-contact button[aria-expanded="true"] { color: var(--primary-strong); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#wechat { position: absolute; bottom: 100%; z-index: 10; width: min(212px, 80vw); padding-bottom: 6px; }
+#wechat.below { top: 100%; bottom: auto; padding: 6px 0 0; }
+#wechat img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; padding: 10px; border-radius: 16px; border: 1px solid var(--line); background: white; box-shadow: var(--shadow); }
 .portrait-wrap { position: relative; }
 .portrait-wrap::before { content: ""; position: absolute; inset: -22px 14px 56px -22px; z-index: -1; border: 1px solid rgba(102, 87, 232, .22); border-radius: 34px; transform: rotate(-3deg); }
 .portrait-wrap p { margin-top: 17px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: .18em; text-align: center; }
@@ -727,6 +744,7 @@ button {
   .feature-grid { grid-template-columns: 1fr; }
   .section-title-row { gap: 7px; }
   .perspectives { width: 100%; display: grid; grid-template-columns: .7fr repeat(3, 1fr); gap: 4px; }
+  .detail-toolbar .perspectives { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
   .perspectives a { text-align: center; padding: 9px 0; font-size: clamp(12px, 3.4vw, 14px); }
   .project-section .section-title-row { gap: 14px; padding-top: 18px; margin-bottom: 14px; }
   .back-button { margin-left: 0; }
@@ -792,13 +810,10 @@ button {
   .chapter-links a { font-size: 12px; padding: 8px 11px; }
 }
 
-/* Contact and link sharing */
-.contact-links button { font-family: inherit; line-height: inherit; text-align: left; cursor: pointer; }
-.contact-links :is(button, a) { min-height: 42px; overflow-wrap: anywhere; }
+/* Link sharing */
 dialog { width: min(360px, 90vw); padding: 26px; border: 1px solid var(--line); border-radius: 24px; text-align: center; color: var(--ink); box-shadow: var(--shadow); }
 dialog::backdrop { background: rgba(20, 17, 51, .46); backdrop-filter: blur(5px); }
 dialog h2 { font-size: 20px; margin: 0 0 16px; }
-dialog img { display: block; width: min(232px, 100%); aspect-ratio: 1; object-fit: contain; margin: auto; }
 dialog input { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 18px; }
 dialog button { padding: 9px 24px; border: 0; border-radius: 24px; background: var(--primary-strong); color: white; cursor: pointer; font: inherit; }
 .copy-link { border: none; padding: 8px 4px; min-height: 40px; font: inherit; font-size: 13px; font-weight: 700; color: var(--primary-strong); cursor: pointer; background: none; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }

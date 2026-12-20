@@ -70,7 +70,12 @@ try {
       await act(`document.querySelector('.portfolio-main [data-focus="${focus}"]').click()`);
       await act('document.querySelector(".portfolio-main [data-copy]").click()');
       assert.equal(await evaluate('window.copied'), await evaluate('location.hash'));
-      assert.equal(await evaluate('document.querySelectorAll(".project-card").length'), count);
+      const ids = await evaluate('Array.from(document.querySelectorAll(".project-card"), a => a.dataset.project)');
+      assert.ok((await evaluate('document.querySelector(".portfolio-heading p:last-child").textContent')).startsWith(ids.length + ' 个项目'));
+      const excluded = { algorithm: ['rizhi','bbhf'], product: ['amt','mir-agent'], development: ['amt','musicsearch'], all: [] };
+      for (const id of excluded[focus]) assert.ok(!ids.includes(id), focus + ' should omit ' + id);
+      assert.deepEqual(ids, await evaluate(`recommendations(projects,"${focus}").map(p=>p.id)`));
+      if (focus === 'all') assert.equal(ids.length, count);
       assert.equal(await evaluate('document.querySelector(".portfolio-main [aria-current]").dataset.focus'), focus);
       assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), 2);
       if (focus === 'algorithm') {
@@ -86,6 +91,7 @@ try {
       }
       await act('document.querySelector(".project-card").click()');
       assert.equal(await evaluate('document.querySelector(".detail-main [aria-current]").dataset.focus'), focus);
+      assert.equal(await evaluate('document.querySelector(".next-project").hash.split("?")[0]'), '#/project-' + ids[1]);
       if (focus === 'product') await snap('product' + width);
       if (focus === 'development' && await evaluate('!!document.querySelector(".project-case .project-gallery")')) {
         await act('document.querySelector(".project-case .project-gallery__arrow--next").click()');
@@ -96,10 +102,30 @@ try {
       const top = await evaluate('Array.from(document.querySelectorAll(".project-card"), a => a.hash).slice(0,2)');
       await act('document.querySelector("[data-nav=about]").click()');
       if (focus === 'all') {
-        await act('document.querySelector(".wechat-contact").click()');
-        assert.equal(await evaluate('document.querySelector("#wechat").open'), true);
-        await act('document.querySelector("#wechat button").click()');
-        assert.equal(await evaluate('document.querySelector("#wechat").open'), false);
+        assert.equal(await evaluate('document.querySelectorAll(".contact-links a").length'), 0);
+        assert.equal(await evaluate('document.querySelectorAll(".contact-links > span").length'), 2);
+        assert.ok(await evaluate('document.querySelector(".wechat-contact button").innerText.includes("A13293078065")'));
+        await act('document.querySelector(".wechat-contact").scrollIntoView({block:"center",behavior:"instant"})');
+        const pos = await evaluate('(() => { const b=document.querySelector(".wechat-contact button").getBoundingClientRect(); return {x:b.x+b.width/2,y:b.y+b.height/2} })()');
+        await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...pos });
+        await act('void 0');
+        assert.ok(await evaluate('!document.querySelector("#wechat").hidden'));
+        await evaluate('document.querySelector("#wechat img").decode().then(()=>true)');
+        assert.ok(await evaluate('(() => {const b=document.querySelector("#wechat img").getBoundingClientRect();return b.width>100 && b.top>=0 && b.bottom<=innerHeight && b.left>=0 && b.right<=innerWidth})()'));
+        await snap('wechat' + width);
+        await send('Input.dispatchMouseEvent', { type:'mouseMoved', x: 0, y: 0 });
+        await act('void 0');
+        assert.ok(await evaluate('document.querySelector("#wechat").hidden'));
+        await send('Emulation.setTouchEmulationEnabled', { enabled: true });
+        await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pos] });
+        await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await act('void 0');
+        assert.ok(await evaluate('!document.querySelector("#wechat").hidden'));
+        await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 8, y: 150 }] });
+        await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+        await act('void 0');
+        assert.ok(await evaluate('document.querySelector("#wechat").hidden'));
+        await send('Emulation.setTouchEmulationEnabled', { enabled: false });
       }
       assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".featured-projects a"), a => a.hash)'), top);
       assert.ok(await evaluate('document.body.scrollWidth <= document.documentElement.clientWidth'));
@@ -112,6 +138,7 @@ try {
       await act(`document.querySelector('[data-direction="${direction}"]').click()`);
       assert.equal(await evaluate('location.hash'), '#/portfolio?focus=' + direction);
     }
+    await act('location.hash="/portfolio"');
     for (let i = 0; i < count; i++) {
       await act(`document.querySelectorAll(".project-card")[${i}].click()`);
       const full = await evaluate('document.body.scrollWidth');
@@ -127,6 +154,13 @@ try {
     }
     console.log('passed', width);
   }
+  await act('location.hash="/project-rizhi?focus=algorithm&chapter=development"');
+  assert.equal(await evaluate('location.hash'), '#/project-rizhi?chapter=development');
+  assert.equal(await evaluate('document.activeElement.dataset.chapter'), 'development');
+  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".detail-toolbar [data-focus]:not([hidden])"), a=>a.dataset.focus)'), ['all','product','development']);
+  await act('location.hash="/project-mir-agent?focus=product"');
+  assert.equal(await evaluate('location.hash'), '#/project-mir-agent');
+  assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".detail-toolbar [data-focus]:not([hidden])"), a=>a.dataset.focus)'), ['all','algorithm','development']);
   await act('location.hash="/portfolio?focus=development"');
   await act('window.scrollTo({top: document.body.scrollHeight, behavior: "instant"})');
   const y = await evaluate('scrollY');

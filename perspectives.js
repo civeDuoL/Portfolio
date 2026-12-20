@@ -1,3 +1,11 @@
+// Editorial choices take precedence over incidental words such as "报告" or "交互".
+const projectDirections = new Map([
+  ['rizhi', ['product', 'development']],
+  ['bbhf', ['product', 'development']],
+  ['mir-agent', ['algorithm', 'development']],
+  ['amt', ['algorithm']]
+]);
+
 // A skill counts once per project. Repeating it in a long report never raises its weight.
 const signals = {
   algorithm: [
@@ -64,18 +72,22 @@ function itemText(item) {
 }
 
 function rankProject(project, role, text, sections) {
-  const strengths = Object.keys(signals).map(key =>
+  const directions = Object.keys(signals);
+  const strengths = directions.map(key =>
     relevance(text, key) + (sections.some(s => s.kind === key) ? 5 : 0)
   );
+  // A dedicated section or at least five points of role-specific evidence qualifies.
+  // General delivery / breadth bonuses can reorder projects but cannot qualify them.
+  const roles = projectDirections.get(project.id) || directions.filter((key, i) => strengths[i] >= 5);
   const proof = sections.some(s => s.kind === 'results') ? 3 : 0;
   const delivery = /安装程序|预览版|可本机运行|离线运行|已上线|已发布/.test(evidenceText(text + '\n' + project.status)) ? 4 : 0;
   const demo = /demo|练习型/i.test(project.status) ? 0.65 : 1;
   const breadth = strengths.reduce((sum, n) => sum + Math.min(n, 12), 0);
-  const scores = Object.fromEntries(Object.keys(signals).map((key, i) =>
+  const scores = Object.fromEntries(directions.map((key, i) =>
     [key, (strengths[i] * 3 + (strengths[i] ? proof + delivery : 0) + breadth / 20) * demo]
   ));
   scores.all = (breadth + proof + delivery + Math.max(...strengths) / 2) * demo;
-  return scores[role];
+  return { score: scores[role], roles };
 }
 
 // Reorder independent items, keeping methods, result tables and their caveats together.
@@ -156,17 +168,20 @@ function projectView(project, role) {
   const supported = sections.filter(s => s.kind !== 'limits' && s.items.some(hasEvidence));
   const items = supported.flatMap(s => s.items.filter(hasEvidence));
   const text = [project.intro, ...(project.stack || []), ...items.map(itemText)].join('\n');
-  const tags = Object.keys(signals).map(key => evidence(text, key).map(([label]) => label));
+  const { score, roles } = rankProject(project, role, text, supported);
+  if (role !== 'all' && !roles.includes(role)) return null;
+  const tags = roles.map(key => evidence(text, key).map(([label]) => label));
   const leading = role === 'all' ? tags.map(group => group[0]) : evidence(text, role).map(([label]) => label);
   return {
-    ...project, sections, score: rankProject(project, role, text, supported),
+    ...project, sections, score, roles,
     tags: [...new Set([...leading, ...tags.flat()].filter(Boolean))],
     highlight: highlight(project, role, sections)
   };
 }
 
 function recommendations(projects, role) {
-  return projects.map(p => projectView(p, role)).sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+  return projects.map(p => projectView(p, role)).filter(Boolean)
+    .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 }
 
 if (typeof module !== 'undefined') module.exports = { recommendations };
