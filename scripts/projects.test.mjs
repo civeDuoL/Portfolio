@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planUpdates, parseReport } from './projects.mjs';
+import { planUpdates, parseReport, rankingChanges } from './projects.mjs';
 import ranking from '../perspectives.js';
 
 const { recommendations } = ranking;
@@ -35,6 +35,8 @@ test('自动发现新项目，文件名换日期时保持链接，更新后重�
     () => sample + '\n## 算法研究\n完成模型训练和实验评估，对比召回率。');
   assert.equal(recommendations(plan.projects, 'algorithm')[0].id, '新项目');
   assert.equal(plan.projects[0], other);
+  assert.ok(rankingChanges(original, plan.projects).some(s => s.startsWith('算法研究前三名')));
+  assert.deepEqual(rankingChanges(original, original), []);
 });
 
 test('仅打开新报告，跳过两种无更新标记、旧报告、已发布报告和其他文件', () => {
@@ -112,4 +114,35 @@ test('既有链接保持兼容，生成文件不包含内部资料', () => {
   assert.equal(parseReport('ScoreTandem_2026-12-18_有更新.md', sample).id, 'pocket-practice');
   const generated = readFileSync(new URL('../projects.generated.js', import.meta.url), 'utf8');
   assert.doesNotMatch(generated, /内部核对|项目根目录|项目内核对|项目更名|素材建议|\.md\b|进度基线|SHA-256/);
+});
+
+test('计划、否定和限制仍在详情中显示，不因技术词获得能力标签或占据摘要', () => {
+  const report = '# 演示\n## 项目简介\n尚无功能原型。\n## 本期进展\n- **部署** 尚未完成部署。\n- 计划加入单元测试。\n- 支持本地存储。';
+  const p = parseReport('Demo.md', report);
+  const [view] = recommendations([p], 'development');
+  assert.deepEqual(view.tags, ['本地数据']);
+  assert.equal(view.highlight.text, '支持本地存储。');
+  assert.equal(view.sections[0].items.length, 3);
+});
+
+test('不同岗位下的章节地址不受重排影响，同类章节可单独分享', () => {
+  const p = parseReport('Demo.md', sample + '\n## 技术架构\n完成后端接口开发。');
+  const links = role => recommendations([p], role)[0].sections.map(s => [s.title, s.chapter]).sort();
+  assert.deepEqual(links('development'), links('product'));
+  assert.deepEqual(links('all'), links('algorithm'));
+  assert.equal(new Set(links('product').map(([, id]) => id)).size, p.sections.length);
+});
+
+test('设计中的方案与示例一并展示，不把用户研究方案算作验证完成', () => {
+  const report = '# 示例\n阶段：实验设计\n## 项目简介\n研究推荐交互。\n## 本期进展\n设计了对照实验。比较两种交互的点击率。\n尚无可展示的原型。';
+  const [view] = recommendations([parseReport('Demo.md', report)], 'product');
+  assert.ok(view.tags.includes('实验设计'));
+  assert.ok(!view.tags.includes('产品验证'));
+  assert.equal(view.highlight.text, '设计了对照实验。比较两种交互的点击率。');
+});
+
+test('代码块内的标题和未闭合代码块不进入公开数据', () => {
+  const p = parseReport('Demo.md', sample + '\n~~~md\n## 验证结果\n非公开样例\n~~~\n## 本期进展\n完成发布。\n```\n仅供内部复核');
+  assert.doesNotMatch(JSON.stringify(p), /非公开样例|仅供内部复核/);
+  assert.match(JSON.stringify(p), /完成发布/);
 });

@@ -22,7 +22,7 @@ function cover(project, detail = false) {
   const base = detail ? 'work-image' : 'project-thumb';
   if (art.image) {
     if (detail) return document.getElementById('gallery-' + id).innerHTML;
-    return '<div class="project-thumb"><img alt="" src="' + art.image + '"></div>';
+    return '<div class="project-thumb"><img alt="" loading="lazy" decoding="async" src="' + art.image + '"></div>';
   }
   if (id === 'pianote') {
     return `<div class="${base} pianote-cover pianote-cover--${detail ? 'hero' : 'card'}" aria-hidden="true">
@@ -47,15 +47,17 @@ function tagList(project, role, detail = false) {
 function emphasis(project, detail = false) {
   const item = project.highlight;
   if (!item) return '';
+  const stage = !detail && /预实验|调研|方案设计|实验设计/.test(project.status)
+    ? `<span class="compact-stage">${escapeHTML(project.status)} · </span>` : '';
   return `<p class="${detail ? 'detail-emphasis' : 'project-card__result'}">
-    <strong>${escapeHTML(item.title || '项目进展')}</strong>${escapeHTML(item.text)}</p>`;
+    <strong>${stage}${escapeHTML(item.title || '项目进展')}</strong>${escapeHTML(item.text)}</p>`;
 }
 
 function renderCards(list, role) {
   document.querySelector('.project-grid').innerHTML = list.map(project => {
     const sentences = project.intro.split(/(?<=[。！？])/);
     const summary = sentences[0].length < 30 ? sentences.slice(0, 2).join('') : sentences[0];
-    return `<a class="project-card ${role === 'all' ? '' : 'role-card'}" href="${routeLink('project-' + project.id, role)}">
+    return `<a class="project-card ${role === 'all' ? '' : 'role-card'}" data-project="${escapeHTML(project.id)}" href="${routeLink('project-' + project.id, role)}">
       ${cover(project)}
       <span class="project-tag">${escapeHTML(project.status || project.subtitle || '项目')}</span>
       <h3>${escapeHTML(project.name)}</h3>
@@ -75,24 +77,28 @@ function reportTable(table, title) {
     ).join('')}</tbody></table></div>`;
 }
 
-function renderSection(section, index) {
+function renderSection(section, index, project, role) {
+  const { chapter } = section;
   const cards = section.items.every(item => item.title);
   const body = section.items.map(item => {
     if (item.table) return reportTable(item.table, section.title);
     const label = item.title ? '<h3>' + escapeHTML(item.title) + '</h3>' : '';
     return `<div class="${cards ? 'feature-card' : 'report-paragraph'}">${label}<p>${escapeHTML(item.text)}</p></div>`;
   }).join('');
-  return `<section class="case-study-section report-section" tabindex="-1">
-    <div class="case-section-header"><div><p class="case-kicker">0${index + 1} / ${section.kind.toUpperCase()}</p>
-    <h2>${escapeHTML(section.title)}</h2></div></div>
+  return `<section class="case-study-section report-section" data-chapter="${chapter}" tabindex="-1" aria-labelledby="heading-${chapter}">
+    <div class="case-section-header"><div><p class="case-kicker"><a href="${routeLink('project-' + project.id, role)}" aria-label="返回${escapeHTML(project.name)}项目概览">${escapeHTML(project.name)} ↑</a> · ${String(index + 1).padStart(2, '0')} / ${section.kind.toUpperCase()}</p>
+    <h2 id="heading-${chapter}">${escapeHTML(section.title)}</h2></div>
+    <button type="button" class="copy-link" data-copy="${chapter}" aria-label="复制「${escapeHTML(section.title)}」章节链接">复制章节链接</button></div>
     <div class="${cards ? 'feature-grid' : 'report-body'}">${body}</div>
   </section>`;
 }
 
-function renderDetail(project, role) {
+function renderDetail(project, role, list) {
   const container = document.querySelector('.project-case');
   const links = projectArt.get(project.id)?.links || [];
   const { status, date, sections } = project;
+  const route = 'project-' + project.id;
+  const next = list[(list.indexOf(project) + 1) % list.length];
   container.innerHTML = `
     <section class="work-card detail-card">
       ${cover(project, true)}
@@ -109,17 +115,13 @@ function renderDetail(project, role) {
         ).join('')}</div>
       </div>
     </section>
-    <nav class="chapter-links" aria-label="章节导航">${sections.map((s, i) =>
-      `<button type="button" data-chapter="${i}">${escapeHTML(s.title)} ↓</button>`
+    <nav class="chapter-links" aria-label="章节导航">${sections.map(s =>
+      `<a href="${routeLink(route, role, s.chapter)}">${escapeHTML(s.title)} ↓</a>`
     ).join('')}</nav>
-    ${sections.map(renderSection).join('')}`;
+    ${sections.map((section, i) => renderSection(section, i, project, role)).join('')}
+    <nav class="project-footer" aria-label="继续浏览">
+      <a class="back-button" href="${routeLink('portfolio', role)}">← 项目列表</a>
+      ${next === project ? '' : `<a class="next-project" href="${routeLink('project-' + next.id, role)}"><small>下一个项目</small>${escapeHTML(next.name)} →</a>`}
+    </nav>`;
   container.querySelectorAll('[data-project-gallery]').forEach(initGallery);
-  const chapters = container.querySelectorAll('.report-section');
-  container.querySelectorAll('[data-chapter]').forEach(button => {
-    button.onclick = () => {
-      const section = chapters[button.dataset.chapter];
-      section.focus({ preventScroll: true });
-      section.scrollIntoView();
-    };
-  });
 }

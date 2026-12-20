@@ -18,7 +18,9 @@ const signals = {
     ['练习反馈', /练习报告|重练|起音偏差/, 5],
     ['流程设计', /练习流程|每日任务|复盘|练习前|离线跟练|工作流/, 4],
     ['体验优化', /减少重复|复用|试听|循环|推荐|提醒/, 3],
-    ['产品验证', /用户测试|原型|可用性|用户反馈|回答率/, 3],
+    ['产品验证', /用户测试|可用性测试|用户反馈|试用反馈/, 3],
+    ['实验设计', /设计了?对照实验|设计了?用户测试|实验方案设计/, 3],
+    ['功能原型', /功能原型|交互原型|可用原型/, 3],
     ['信息呈现', /同步双谱表|瀑布流|报告|定位|原文摘录|页码/, 2],
     ['产品设计', /产品设计|功能设计|数据控制|练习模式|练习方式|自由练习/, 3]
   ],
@@ -37,8 +39,19 @@ const signals = {
   ]
 };
 
+// Keep limitations in the article without treating intended or missing features as achievements.
+function evidenceText(text) {
+  const pending = /(?:尚无|尚未|还未|暂未|暂不支持|未实现|未完成|未验证|未部署|未发布|下一步|后续计划|计划(?:在|用|做|实现|支持|开展|进行|开发|加入|训练|部署|发布)|拟开发|将(?:在|用|验证|开发|支持|比较|进行|加入|实现))[^。！？；，\n]*/g;
+  return text.replace(pending, '');
+}
+
+function hasEvidence(item) {
+  return Boolean(item.table) || /[\p{L}\p{N}]/u.test(evidenceText(item.text));
+}
+
 function evidence(text, role) {
-  return signals[role].filter(([, pattern]) => pattern.test(text));
+  const present = evidenceText(text);
+  return signals[role].filter(([, pattern]) => pattern.test(present));
 }
 
 function relevance(text, role) {
@@ -50,14 +63,12 @@ function itemText(item) {
   return item.table ? item.table.flat().join(' ') : item.title + ' ' + item.text;
 }
 
-function rankProject(project, role) {
-  const sections = project.sections.filter(s => s.kind !== 'limits');
-  const text = [project.intro, ...(project.stack || []), ...sections.flatMap(s => s.items.map(itemText))].join(' ');
+function rankProject(project, role, text, sections) {
   const strengths = Object.keys(signals).map(key =>
     relevance(text, key) + (sections.some(s => s.kind === key) ? 5 : 0)
   );
   const proof = sections.some(s => s.kind === 'results') ? 3 : 0;
-  const delivery = /安装程序|预览版|可本机运行|离线运行|已上线|已发布/.test(text + project.status) ? 4 : 0;
+  const delivery = /安装程序|预览版|可本机运行|离线运行|已上线|已发布/.test(evidenceText(text + '\n' + project.status)) ? 4 : 0;
   const demo = /demo|练习型/i.test(project.status) ? 0.65 : 1;
   const breadth = strengths.reduce((sum, n) => sum + Math.min(n, 12), 0);
   const scores = Object.fromEntries(Object.keys(signals).map((key, i) =>
@@ -76,7 +87,14 @@ function readingOrder(project, role) {
     const best = Math.max(...section.items.map(item => relevance(itemText(item), role)));
     return best + (section.kind === 'results' && role === 'algorithm' ? 5 : 0);
   };
-  return [...project.sections].sort((a, b) => order(b) - order(a)).map(section => {
+  // Assign links before sorting so a change of perspective keeps the same destination.
+  const counts = new Map();
+  const named = project.sections.map(section => {
+    const count = (counts.get(section.kind) || 0) + 1;
+    counts.set(section.kind, count);
+    return { ...section, chapter: count === 1 ? section.kind : section.kind + '-' + count };
+  });
+  return named.sort((a, b) => order(b) - order(a)).map(section => {
     if (section.kind !== 'progress' || role === 'all' || section.items.some(i => !i.title)) return section;
     const items = [...section.items].sort((a, b) => relevance(itemText(b), role) - relevance(itemText(a), role));
     return { ...section, items };
@@ -105,7 +123,9 @@ function highlight(project, role, sections) {
     if (project.id === 'mir-agent' && role !== 'development') {
       const row = table.find(([label]) => /口语改写/.test(label));
       if (row?.length === 3 && table[0][1] === '关键词检索' && table[0][2] === '混合检索') {
-        return { title: row[0], text: '关键词检索命中 ' + row[1] + '，混合检索命中 ' + row[2] + '。' + (items.some(i => i.text?.includes('前两组题参与过调试')) ? '这组题参与过调试。' : '') };
+        const scope = items.some(i => i.text?.includes('排名前三的论文中至少一篇属于预期类别')) ? '以前三篇论文中出现预期类别为准，' : '';
+        const caveat = items.some(i => i.text?.includes('前两组题参与过调试')) ? '这组题参与过调试。' : '';
+        return { title: row[0], text: scope + '关键词检索命中 ' + row[1] + '，混合检索命中 ' + row[2] + '。' + caveat };
       }
     }
   }
@@ -117,11 +137,14 @@ function highlight(project, role, sections) {
           title, text: values.map((value, i) => headers[i + 1] + ' ' + value).join('，')
         }));
       }
-      return item.text.split(/(?<=[。！？])/).filter(Boolean).map(text => ({
-        title: item.title || section.title, text, kind: section.kind
-      }));
+      const sentences = item.text.split(/(?<=[。！？])/).filter(Boolean);
+      // Keep the statement of intent next to an example or the design of a future experiment.
+      if (sentences.length > 1 && /^(?:设计了|提出了).{1,24}(?:方案|实验)。$/.test(sentences[0])) {
+        sentences.splice(0, 2, sentences[0] + sentences[1]);
+      }
+      return sentences.map(text => ({ title: item.title || section.title, text, kind: section.kind }));
     })
-  );
+  ).filter(hasEvidence);
   const anchor = anchors[project.id]?.[role];
   const preferred = anchor && candidates.find(c => anchor.test(c.text));
   const score = candidate => relevance(candidate.title + candidate.text, role) + (candidate.kind === role ? 20 : 0);
@@ -130,11 +153,13 @@ function highlight(project, role, sections) {
 
 function projectView(project, role) {
   const sections = readingOrder(project, role);
-  const text = project.intro + ' ' + sections.filter(s => s.kind !== 'limits').flatMap(s => s.items.map(itemText)).join(' ');
+  const supported = sections.filter(s => s.kind !== 'limits' && s.items.some(hasEvidence));
+  const items = supported.flatMap(s => s.items.filter(hasEvidence));
+  const text = [project.intro, ...(project.stack || []), ...items.map(itemText)].join('\n');
   const tags = Object.keys(signals).map(key => evidence(text, key).map(([label]) => label));
   const leading = role === 'all' ? tags.map(group => group[0]) : evidence(text, role).map(([label]) => label);
   return {
-    ...project, sections, score: rankProject(project, role),
+    ...project, sections, score: rankProject(project, role, text, supported),
     tags: [...new Set([...leading, ...tags.flat()].filter(Boolean))],
     highlight: highlight(project, role, sections)
   };

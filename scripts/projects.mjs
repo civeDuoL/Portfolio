@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
+import ranking from '../perspectives.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'projects.generated.js');
@@ -47,7 +48,7 @@ function metadata(header) {
 export function parseReport(file, raw) {
   const id = projectId(file);
   const source = raw.replace(/\r/g, '').replace(/<!--[\s\S]*?(?:-->|$)/g, '')
-    .replace(/^\s*\x60\x60\x60[\s\S]*?^\s*\x60\x60\x60.*$/gm, '').trim();
+    .replace(/^[ \t]*(\x60{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]*\1[ \t]*$|(?![\s\S]))/gm, '').trim();
   const [header, ...parts] = source.split(/^##[ \t]+/m);
   const title = plain(header.match(/^#\s+(.+)$/m)?.[1] || '').replace(/\s*项目进度$/, '');
   const [name, subtitle = ''] = title.split(/\s*[｜|·]\s*/);
@@ -160,6 +161,17 @@ export function planUpdates(published, files, read, { content = false } = {}) {
   return { projects: [...projects.values()], changed, conflicts };
 }
 
+export function rankingChanges(previous, updated) {
+  const changes = [];
+  for (const [role, label] of Object.entries({ all: '综合', algorithm: '算法研究', product: '产品设计', development: '软件开发' })) {
+    const top = projects => ranking.recommendations(projects, role).slice(0, 3).map(p => p.name).join('、');
+    const before = top(previous);
+    const after = top(updated);
+    if (before !== after) changes.push(label + '前三名　' + before + ' → ' + after);
+  }
+  return changes;
+}
+
 function build() {
   const flags = process.argv.slice(2);
   if (flags.some(flag => !['--check', '--content'].includes(flag))) {
@@ -185,6 +197,8 @@ function build() {
     return;
   }
   console.log('待更新：' + plan.changed.join('、'));
+  const changes = rankingChanges(published, plan.projects);
+  console.log(changes.join('\n') || '各视角前三名保持不变。');
   if (flags.includes('--check')) return;
   const prefix = '// 由 node scripts/projects.mjs 生成，请修改项目文档。\nconst projects = ';
   const result = prefix + JSON.stringify(plan.projects, null, 2) + ';\n';

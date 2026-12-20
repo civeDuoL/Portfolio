@@ -23,7 +23,7 @@
       <div class="logo-placeholder">
         <span class="orbit orbit-one" aria-hidden="true"></span>
         <span class="orbit orbit-two" aria-hidden="true"></span>
-        <img src="images/common/lhy-logo.svg" alt="卢鸿宇个人 Logo">
+        <img src="images/common/lhy-logo.svg" alt="卢鸿宇个人 Logo" loading="lazy" decoding="async">
         <div class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="hero-copy">
@@ -53,6 +53,7 @@
     <section class="project-section" aria-label="项目列表">
       <div class="section-title-row">
         <nav class="perspectives" aria-label="浏览视角"></nav>
+        <button class="copy-link" type="button" data-copy>复制视角链接</button>
         <div class="column-picker" role="radiogroup" aria-label="项目列表列数">
           <label>
             <input type="radio" name="columns" value="2" aria-label="两列" checked>
@@ -90,14 +91,14 @@
         <div class="contact-block">
           <h2>联系方式</h2>
           <div class="contact-links">
-            <span>手机号：13293078065</span>
-            <span>邮箱：1021382129@qq.com</span>
-            <span class="wechat-contact">微信号（点击查看二维码）：A13293078065<img class="wechat-qrcode" src="images/common/qrcode.svg" alt="微信二维码"></span>
+            <a href="tel:13293078065">手机号：13293078065</a>
+            <a href="mailto:1021382129@qq.com">邮箱：1021382129@qq.com</a>
+            <button type="button" class="wechat-contact" aria-haspopup="dialog" aria-controls="wechat">微信二维码 ↗</button>
           </div>
         </div>
       </div>
       <div class="portrait-wrap">
-        <div class="portrait-placeholder"><img src="images/common/profile.svg" alt="卢鸿宇个人头像"></div>
+        <div class="portrait-placeholder"><img src="images/common/profile.svg" alt="卢鸿宇个人头像" loading="lazy" decoding="async"></div>
         <p>LU HONGYU / 卢鸿宇</p>
       </div>
     </section>
@@ -107,9 +108,23 @@
     <div class="detail-toolbar">
       <a class="back-button" href="#/portfolio">← 项目列表</a>
       <nav class="perspectives" aria-label="浏览视角"></nav>
+      <button class="copy-link" type="button" data-copy>复制项目链接</button>
     </div>
     <article class="project-case"></article>
   </main>
+
+  <dialog id="wechat" aria-labelledby="wechat-title">
+    <h2 id="wechat-title">微信联系</h2>
+    <img src="images/common/qrcode.svg" alt="微信二维码" loading="lazy">
+    <p>微信号　A13293078065</p>
+    <form method="dialog"><button autofocus>关闭</button></form>
+  </dialog>
+  <dialog id="manual-copy" aria-labelledby="copy-title">
+    <h2 id="copy-title">手动复制链接</h2>
+    <input type="text" readonly aria-label="链接" autofocus>
+    <form method="dialog"><button>关闭</button></form>
+  </dialog>
+  <div class="copy-feedback" role="status"></div>
 
   <template id="gallery-rizhi">
 <div class="work-image game alt contain-image project-gallery" data-project-gallery>

@@ -20,8 +20,11 @@ const perspectives = {
   }
 };
 
-function routeLink(route, role) {
-  return '#/' + route + (role === 'all' ? '' : '?focus=' + role);
+function routeLink(route, role, chapter) {
+  const params = new URLSearchParams();
+  if (role !== 'all') params.set('focus', role);
+  if (chapter) params.set('chapter', chapter);
+  return '#/' + route + (params.size ? '?' + params : '');
 }
 
 (() => {
@@ -38,18 +41,90 @@ function routeLink(route, role) {
       '<a data-focus="' + key + '">' + value.label + '</a>').join('');
   }
 
-  let previous;
+  const wechat = document.getElementById('wechat');
+  document.querySelector('.wechat-contact').onclick = () => wechat.showModal();
+  const manual = document.getElementById('manual-copy');
+  const message = document.querySelector('.copy-feedback');
+  let timeout;
+  for (const dialog of [wechat, manual]) {
+    dialog.addEventListener('click', event => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+
+  let current;
+  let returnCard;
+  history.scrollRestoration = 'manual';
+  document.addEventListener('click', async event => {
+    const card = event.target.closest('.project-card');
+    if (card && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      returnCard = { id: card.dataset.project, role: current.role, y: scrollY, width: innerWidth };
+    }
+    const link = event.target.closest('.chapter-links a');
+    if (link && link.hash === location.hash) revealChapter(current.chapter);
+    if (event.target.closest('.case-kicker a') && !current.chapter) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      views.get('detail').focus({ preventScroll: true });
+    }
+    const button = event.target.closest('[data-copy]');
+    if (!button) return;
+    const hash = routeLink(current.route, current.role, button.dataset.copy);
+    const local = location.protocol === 'file:';
+    const value = local ? hash : location.origin + location.pathname + hash;
+    try {
+      await navigator.clipboard.writeText(value);
+      message.textContent = local ? '已复制链接后缀，请接在网站地址后' : '链接已复制';
+      clearTimeout(timeout);
+      timeout = setTimeout(() => { message.textContent = ''; }, 2600);
+    } catch {
+      const input = manual.querySelector('input');
+      manual.querySelector('h2').textContent = local ? '复制后缀，接在网站地址后' : '手动复制链接';
+      input.value = value;
+      manual.showModal();
+      input.select();
+    }
+  });
+
+  function revealChapter(chapter) {
+    const section = [...document.querySelectorAll('.report-section')].find(s => s.dataset.chapter === chapter);
+    if (!section) return;
+    section.focus({ preventScroll: true });
+    section.scrollIntoView({ behavior: 'instant' });
+  }
+
+  function restoreCard() {
+    const card = [...document.querySelectorAll('.project-card')].find(c => c.dataset.project === returnCard.id);
+    if (!card) return;
+    card.focus({ preventScroll: true });
+    if (innerWidth === returnCard.width) window.scrollTo({ top: returnCard.y, behavior: 'instant' });
+    else card.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }
+
   function renderRoute() {
+    const previous = current;
+    message.textContent = '';
     const [path, query] = location.hash.slice(1).replace(/^\//, '').split('?');
     let route = path.replace(/\/$/, '');
     try { route = decodeURIComponent(route); } catch { route = ''; }
-    const requested = new URLSearchParams(query).get('focus');
+    const params = new URLSearchParams(query);
+    const requested = params.get('focus');
     const role = Object.hasOwn(perspectives, requested) ? requested : 'all';
     const mode = perspectives[role];
     const list = recommendations(projects, role);
     const project = list.find(p => route === 'project-' + p.id);
     const page = project ? 'detail' : ['portfolio', 'about'].includes(route) ? route : 'home';
     if (page === 'home') route = '';
+    const chapter = project?.sections.find(s => s.chapter === params.get('chapter'))?.chapter;
+    current = { page, route, role, chapter };
+    for (const dialog of [wechat, manual]) if (dialog.open) dialog.close();
+    if (previous?.route === route && previous.role === role) {
+      if (chapter) revealChapter(chapter);
+      else if (previous.chapter) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        views.get(page).focus({ preventScroll: true });
+      }
+      return;
+    }
     const target = views.get(page);
     for (const view of views.values()) {
       view.hidden = view !== target;
@@ -71,9 +146,9 @@ function routeLink(route, role) {
       return link;
     }));
     document.querySelector('.portfolio-heading p:last-child').textContent = mode.intro;
-    if (project) renderDetail(project, role);
+    if (project) renderDetail(project, role, list);
     if (page === 'portfolio') renderCards(list, role);
-    document.querySelectorAll('a[href^="#/"]:not([data-focus], [data-direction])').forEach(link => {
+    document.querySelectorAll('.brand, [data-nav], .hero-actions a, .detail-toolbar .back-button, .project-actions a[href^="#/"]').forEach(link => {
       link.href = routeLink(link.getAttribute('href').slice(2).split('?')[0], role);
     });
     for (const link of document.querySelectorAll('[data-focus]')) {
@@ -89,11 +164,15 @@ function routeLink(route, role) {
     }
     document.title = (project ? project.name + '｜卢鸿宇作品集' : names[page]) + (role === 'all' ? '' : ' · ' + mode.label);
     document.body.classList.toggle('fixed-page', page === 'home');
-    if (previous !== route) {
+    if (chapter) {
+      revealChapter(chapter);
+    } else if (page === 'portfolio' && previous?.page === 'detail' && returnCard?.role === role) {
+      restoreCard();
+    } else if (previous?.route !== route || previous?.chapter) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (previous !== undefined) target.focus({ preventScroll: true });
     }
-    previous = route;
+    if (!project || previous?.role !== role) returnCard = null;
   }
 
   window.addEventListener('hashchange', renderRoute);

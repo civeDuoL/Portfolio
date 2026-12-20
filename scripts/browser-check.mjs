@@ -54,20 +54,31 @@ try {
   sessionId = (await send('Target.attachToTarget', { targetId: page.targetId, flatten: true })).sessionId;
   await send('Runtime.enable');
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await send('Page.navigate', { url: new URL('../index.html#/portfolio?focus=algorithm', import.meta.url).href });
+  await send('Page.navigate', { url: new URL('../index.html#/project-pianote?focus=algorithm&chapter=results', import.meta.url).href });
   await evaluate('document.readyState==="complete" ? true : new Promise(resolve=>window.addEventListener("load",()=>resolve(true)))');
   await act('void 0');
   const count = await evaluate('projects.length');
+  assert.equal(await evaluate('document.activeElement.dataset.chapter'), 'results');
+  assert.equal(await evaluate('document.querySelector(".project-case h1").textContent'), 'Pianote');
+  // Keep the real clipboard untouched while testing both success and failure.
+  await evaluate('Object.defineProperty(navigator, "clipboard", { value: { writeText: async value => { window.copied = value; } } }); true');
   console.log(dir, count);
   for (const width of [1440, 390, 320, 768]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 990, deviceScaleFactor: 1, mobile: false });
     await act('location.hash="/portfolio?focus=algorithm"');
     for (const focus of ['algorithm','product','development','all']) {
       await act(`document.querySelector('.portfolio-main [data-focus="${focus}"]').click()`);
+      await act('document.querySelector(".portfolio-main [data-copy]").click()');
+      assert.equal(await evaluate('window.copied'), await evaluate('location.hash'));
       assert.equal(await evaluate('document.querySelectorAll(".project-card").length'), count);
       assert.equal(await evaluate('document.querySelector(".portfolio-main [aria-current]").dataset.focus'), focus);
       assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), 2);
-      if (focus === 'algorithm') await snap('cards' + width);
+      if (focus === 'algorithm') {
+        if (width <= 390) {
+          assert.equal(await evaluate('getComputedStyle(document.querySelector(".compact-stage")).display'), 'inline');
+        }
+        await snap('cards' + width);
+      }
       for (const n of [3,4,2]) {
         await act(`document.querySelector('.column-picker [value="${n}"]').click()`);
         assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), n);
@@ -84,6 +95,12 @@ try {
       assert.equal(await evaluate('document.querySelector(".portfolio-main [aria-current]").dataset.focus'), focus);
       const top = await evaluate('Array.from(document.querySelectorAll(".project-card"), a => a.hash).slice(0,2)');
       await act('document.querySelector("[data-nav=about]").click()');
+      if (focus === 'all') {
+        await act('document.querySelector(".wechat-contact").click()');
+        assert.equal(await evaluate('document.querySelector("#wechat").open'), true);
+        await act('document.querySelector("#wechat button").click()');
+        assert.equal(await evaluate('document.querySelector("#wechat").open'), false);
+      }
       assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".featured-projects a"), a => a.hash)'), top);
       assert.ok(await evaluate('document.body.scrollWidth <= document.documentElement.clientWidth'));
       if (focus === 'development') await snap('about' + width);
@@ -100,11 +117,38 @@ try {
       const full = await evaluate('document.body.scrollWidth');
       assert.ok(full <= await evaluate('document.documentElement.clientWidth'), 'overflow ' + width + ' ' + await evaluate('location.hash'));
       assert.ok(await evaluate('document.querySelector(".project-case h1").innerText'));
-      await act('document.querySelector(".chapter-links button")?.click()');
+      await act('document.querySelector(".chapter-links a")?.click()');
+      if (await evaluate('!!document.querySelector(".chapter-links a")')) {
+        assert.equal(await evaluate('document.activeElement.dataset.chapter'), await evaluate('new URLSearchParams(location.hash.split("?")[1]).get("chapter")'));
+        await act('document.activeElement.querySelector("[data-copy]").click()');
+        assert.equal(await evaluate('window.copied'), await evaluate('location.hash'));
+      }
       await act('document.querySelector(".back-button").click()');
     }
     console.log('passed', width);
   }
+  await act('location.hash="/portfolio?focus=development"');
+  await act('window.scrollTo({top: document.body.scrollHeight, behavior: "instant"})');
+  const y = await evaluate('scrollY');
+  assert.ok(y > 0);
+  await act('document.querySelector(".project-card:last-child").click()');
+  await act('document.querySelector(".project-footer .back-button").click()');
+  assert.equal(await evaluate('scrollY'), y);
+  assert.equal(await evaluate('document.activeElement.matches(".project-card:last-child")'), true);
+  await act('document.querySelector(".project-card:last-child").click()');
+  await evaluate('new Promise(resolve => { window.addEventListener("hashchange", () => resolve(true), { once:true }); history.back(); })');
+  assert.equal(await evaluate('scrollY'), y);
+  await act('location.hash="/project-pianote?focus=algorithm&chapter=results"');
+  assert.equal(await evaluate('document.activeElement.dataset.chapter'), 'results');
+  await snap('results');
+  await act('document.activeElement.querySelector(".case-kicker a").click()');
+  assert.equal(await evaluate('location.hash'), '#/project-pianote?focus=algorithm');
+  assert.equal(await evaluate('scrollY'), 0);
+  await act('document.querySelector(".next-project").click()');
+  assert.equal(await evaluate('location.hash.endsWith("?focus=algorithm")'), true);
+  await act('navigator.clipboard.writeText = async () => { throw Error("blocked") }; document.querySelector(".detail-toolbar [data-copy]").click()');
+  assert.equal(await evaluate('document.querySelector("#manual-copy input").value'), await evaluate('location.hash'));
+  await act('document.querySelector("#manual-copy button").click()');
   await act('location.hash="/project-pocket-practice?focus=product"');
   assert.equal(await evaluate('document.querySelector(".project-case h1").innerText'), 'ScoreTandem');
   await act('document.querySelector(".brand").click()');
