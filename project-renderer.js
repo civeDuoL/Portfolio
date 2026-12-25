@@ -33,7 +33,7 @@ function cover(project, detail = false) {
   return `<div class="${base} text-project-cover cover-${escapeHTML(id)} ${detail ? 'text-project-cover--hero' : ''}" aria-hidden="true">
     <span>${art.label || 'SELECTED PROJECT'}</span>
     <strong>${escapeHTML(art.cover || name).replace(/([a-z])([A-Z])/g, '$1<wbr>$2')}</strong>
-    <small>${escapeHTML(subtitle)}</small>
+    ${detail ? '<small>' + escapeHTML(subtitle) + '</small>' : ''}
   </div>`;
 }
 
@@ -47,26 +47,42 @@ function tagList(project, role, detail = false, credits = []) {
     .map(t => '<li>' + escapeHTML(t) + '</li>').join('')}</ul>`;
 }
 
-function emphasis(project, detail = false) {
+function emphasis(project) {
   const item = project.highlight;
   if (!item) return '';
-  const stage = !detail && /预实验|调研|方案设计|实验设计/.test(project.status)
-    ? `<span class="compact-stage">${escapeHTML(project.status)} · </span>` : '';
-  return `<p class="${detail ? 'detail-emphasis' : 'project-card__result'}">
-    <strong>${stage}${escapeHTML(item.title || '项目进展')}</strong>${escapeHTML(item.text)}</p>`;
+  return `<p class="detail-emphasis"><strong>${escapeHTML(item.title || '项目进展')}</strong>${escapeHTML(item.text)}</p>`;
+}
+
+function cardResult(metric, result) {
+  if (metric) return `<div class="project-card__result card-metric">
+    <strong>${escapeHTML(metric.title)}</strong>
+    <b>${escapeHTML(metric.value)}</b>
+    <span>${escapeHTML(metric.scope)}</span>
+  </div>`;
+  if (!result) return '';
+  return `<div class="project-card__result"><strong>${escapeHTML(result.title)}</strong>
+    <span>${escapeHTML(result.text)}</span></div>`;
 }
 
 function renderCards(list, role) {
   document.querySelector('.project-grid').innerHTML = list.map(project => {
-    const sentences = project.intro.split(/(?<=[。！？])/);
-    const summary = sentences[0].length < 30 ? sentences.slice(0, 2).join('') : sentences[0];
-    return `<a class="project-card ${role === 'all' ? '' : 'role-card'}" data-project="${escapeHTML(project.id)}" href="${routeLink('project-' + project.id, role)}">
-      ${cover(project)}
-      <span class="project-tag">${escapeHTML(project.status || project.subtitle || '项目')}</span>
-      <h3>${escapeHTML(project.name)}</h3>
-      <p class="project-card__summary">${escapeHTML(summary)}</p>
-      ${tagList(project, role)}
-      ${emphasis(project)}
+    const { summary, short, metric, result } = cardContent(project, role);
+    const work = projectCredits(project, role).find(row => ['独立完成', '个人贡献'].includes(row.label));
+    const date = project.date || project.reportDate;
+    const stage = project.status?.replace(/^Windows 桌面预览版正在验收$/, '桌面预览版验收中')
+      .replace(/^可本机运行的功能原型$/, '本机功能原型');
+    return `<a class="project-card" data-project="${escapeHTML(project.id)}" href="${routeLink('project-' + project.id, role)}">
+      <div class="card-row">${cover(project)}</div>
+      <div class="card-row"><div class="project-card__meta">
+        ${stage ? `<span class="project-tag" title="${escapeHTML(project.status)}">${escapeHTML(stage)}</span>` : ''}
+        ${date ? `<time datetime="${escapeHTML(date)}" aria-label="内容更新于 ${escapeHTML(date)}">${escapeHTML(date)}</time>` : ''}
+      </div></div>
+      <div class="card-row"><h3>${escapeHTML(project.name).replace(/([a-z])([A-Z])/g, '$1<wbr>$2')}</h3></div>
+      <div class="card-row"><p class="project-card__summary"><span>${escapeHTML(summary)}</span><span>${escapeHTML(short)}</span></p></div>
+      <div class="card-row">${work ? `<p class="project-card__work"><strong>${escapeHTML(work.label)}</strong>${work.entries.slice(0, 2)
+        .map(entry => '<span>' + escapeHTML(entry.text) + '</span>').join('')}</p>` : ''}</div>
+      <div class="card-row">${cardResult(metric, result)}</div>
+      <div class="card-row">${tagList(project, role, false, work ? [work] : [])}</div>
     </a>`;
   }).join('');
 }
@@ -130,7 +146,7 @@ function renderDetail(project, role, list) {
         ${subtitle ? '<p class="project-subtitle">' + escapeHTML(subtitle) + '</p>' : ''}
         ${renderCredits(credits, route, role)}
         <p class="work-summary">${escapeHTML(project.intro)}</p>
-        ${emphasis(project, true)}
+        ${emphasis(project)}
         ${tagList(project, role, true, credits)}
         <div class="project-actions">${links.map(([label, url], i) =>
           `<a class="project-link ${i ? 'secondary' : ''}" href="${url}" ${url.startsWith('https:') ? 'target="_blank" rel="noopener noreferrer"' : ''}>${label} ↗</a>`

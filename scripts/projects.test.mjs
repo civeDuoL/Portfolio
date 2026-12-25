@@ -5,10 +5,12 @@ import { planUpdates, parseReport, rankingChanges } from './projects.mjs';
 import ranking from '../perspectives.js';
 import story from '../project-story.js';
 import credits from '../project-credits.js';
+import cards from '../project-cards.js';
 
 const { recommendations } = ranking;
 const { buildStory } = story;
 const { projectCredits } = credits;
+const { cardContent } = cards;
 const sample = `# 临时项目｜本地示例
 阶段：原型
 ## 项目简介
@@ -113,6 +115,48 @@ test('报告里的表格修改直接反映到卡片和详情，一份数据支�
     assert.ok(JSON.stringify(view.sections).includes('95 毫秒'));
     if (role === 'algorithm' || role === 'all') assert.match(view.highlight.text, /95 毫秒。回放/);
   }
+});
+
+test('卡片读取最新起音 F1 表格，同时保留原录音、验证范围和阈值条件', () => {
+  const input = sample + '\n## 本期进展\n在 MAESTRO 的 9 首验证曲上进行配对评估。\n## 实验结果\n| 模型 | 原录音起音 F1 | 强混响起音 F1 |\n| A0 基础模型 | 65% | 41% |\n| A1 混响增强模型 | 64% | 44% |\n在各自选定的阈值下，结果有所变化。';
+  const read = raw => cardContent(recommendations([parseReport('amt.md', raw)], 'algorithm')[0], 'algorithm');
+  assert.equal(read(input).metric.value, '41% → 44%');
+  assert.match(read(input).metric.scope, /9 首验证曲.*阈值.*65%.*64%/);
+  assert.equal(read(input.replace('44%', '47%')).metric.value, '41% → 47%');
+  assert.equal(read(input.replace('验证曲', '录音')).metric, undefined);
+  assert.equal(read(input.replace('各自选定的阈值', '相同阈值')).metric, undefined);
+});
+
+test('Pianote 根据岗位切换延迟、包体与产品功能，数字和测量口径同时呈现', () => {
+  const input = sample + '\n## 算法研究\n实现流式谱面对齐。\n## 本期进展\n练习报告汇总节奏偏差。\n## 验证结果\n| 改进项 | 验证结果 | 测量范围 |\n| 跟谱响应 | 中位延迟从约 170 毫秒降至约 99 毫秒 | 未计入画面显示 |\n| Windows 预览包 | 从 100 MiB 缩至 75 MiB，减少 25% | 仅预览包 |';
+  const p = parseReport('Pianote.md', input);
+  const read = role => cardContent(recommendations([p], role)[0], role);
+  assert.equal(read('algorithm').metric.value, '约 170 → 约 99 毫秒');
+  assert.equal(read('all').metric.scope, '未计入画面显示');
+  assert.equal(read('development').metric.value, '减少 25%');
+  assert.match(read('development').metric.scope, /100 MiB → 75 MiB.*仅预览包/);
+  assert.equal(read('product').metric, undefined);
+  assert.match(read('product').result.text, /练习报告/);
+});
+
+test('检索卡片只有在题组与命中定义齐全时强调对照数据', () => {
+  const input = sample + '\n## 验证结果\n排名前三的论文中至少一篇属于预期类别。\n| 题组 | 关键词检索 | 混合检索 |\n| 口语改写 | 1/5 | 3/5 |\n前两组题参与过调试。';
+  const read = raw => cardContent(recommendations([parseReport('MIR-Agent.md', raw)], 'algorithm')[0], 'algorithm');
+  assert.equal(read(input).metric.value, '1/5 → 3/5');
+  assert.match(read(input).metric.scope, /参与过调试/);
+  assert.equal(read(input.replace('前两组题参与过调试。', '')).metric, undefined);
+});
+
+test('研究方案、新项目及没有日期和成果的简介均可生成卡片，不捏造数值', () => {
+  const p = parseReport('Demo.md', '# 示例｜短简介\n阶段：实验设计\n## 项目简介\n研究检索策略。\n## 本期进展\n设计了对照实验。比较 3 种策略。');
+  const card = cardContent(recommendations([p], 'all')[0], 'all');
+  assert.equal(card.short, '短简介');
+  assert.equal(card.result.title, '研究方案');
+  assert.equal(card.metric, undefined);
+  const minimal = cardContent(recommendations([empty], 'all')[0], 'all');
+  assert.equal(minimal.short, empty.intro);
+  assert.equal(minimal.result, undefined);
+  assert.equal(minimal.metric, undefined);
 });
 
 test('既有链接保持兼容，生成文件不包含内部资料', () => {

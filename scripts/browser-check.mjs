@@ -104,16 +104,53 @@ try {
       if (focus === 'all') assert.equal(ids.length, count);
       assert.equal(await evaluate('document.querySelector(".portfolio-main [aria-current]").dataset.focus'), focus);
       assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), 2);
-      if (focus === 'algorithm') {
-        if (width <= 390) {
-          assert.equal(await evaluate('getComputedStyle(document.querySelector(".compact-stage")).display'), 'inline');
-        }
-        await snap('cards' + width);
-      }
       for (const n of [3,4,2]) {
         await act(`document.querySelector('.column-picker [value="${n}"]').click()`);
         assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), n);
         assert.ok(await evaluate('document.body.scrollWidth <= document.documentElement.clientWidth'));
+        if (process.argv.includes('--screenshots')) {
+          await act('document.querySelector(".project-grid").scrollIntoView({block:"start",behavior:"instant"})');
+          await act('window.scrollBy({top:-95,behavior:"instant"})');
+          await snap('cards-' + focus + '-' + n + '-' + width);
+          await act('window.scrollTo({top:0,behavior:"instant"})');
+        }
+        const issues = await evaluate(`(() => {
+          const failures = [], aligned = new Map();
+          for (const card of document.querySelectorAll('.project-card')) {
+            const bounds = card.getBoundingClientRect();
+            let bottom = bounds.top;
+            const fail = why => failures.push(card.dataset.project + ' ' + why);
+            for (const el of card.querySelectorAll('.card-row > *')) {
+              const rect = el.getBoundingClientRect();
+              if (!rect.height) continue;
+              if (rect.top < bottom - 1 || rect.bottom > bounds.bottom + 1) fail('overlap ' + el.className);
+              // The piano cover deliberately crops a decorative circle at its outer edge.
+              if (el.matches('.pianote-cover')) {
+                const copy = el.querySelector('.pianote-cover__copy').getBoundingClientRect();
+                const keys = el.querySelector('.pianote-keys').getBoundingClientRect();
+                if (copy.right > rect.right + 1 || copy.bottom > keys.top + 1)
+                  fail('cover text ' + [copy.right - rect.right, copy.bottom - keys.top, rect.width, rect.height]);
+              } else if (el.scrollWidth > el.clientWidth + 1) fail('overflow ' + el.className);
+              bottom = rect.bottom;
+              const key = bounds.top + '/' + (el.classList[0] || el.tagName);
+              if (aligned.has(key) && Math.abs(rect.top - aligned.get(key)) > 1) fail('alignment ' + key);
+              aligned.set(key, rect.top);
+            }
+            const metric = card.querySelector('.card-metric');
+            if (metric?.offsetHeight && !metric.querySelector('span')?.offsetHeight) fail('missing measurement scope');
+            const project = projects.find(p => p.id === card.dataset.project);
+            const size = card.querySelector('.card-row').clientWidth;
+            const time = card.querySelector('time');
+            if ((time?.dateTime || '') !== (project.date || project.reportDate || '')) fail('date');
+            if (size > 210 && time && !time.offsetHeight) fail('hidden date');
+            if (size >= 110 && project.status && !card.querySelector('.project-tag')?.offsetHeight) fail('missing stage');
+            const title = card.querySelector('h3');
+            if (project.id === 'pocket-practice' && title.offsetHeight > 2 * parseFloat(getComputedStyle(title).lineHeight) + 1)
+              fail('broken project name');
+          }
+          return failures;
+        })()`);
+        assert.deepEqual(issues, [], [width, focus, n, ...issues].join(' '));
       }
       await act('document.querySelector(".project-card").click()');
       assert.equal(await evaluate('document.querySelector(".detail-main [aria-current]").dataset.focus'), focus);
