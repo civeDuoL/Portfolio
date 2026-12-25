@@ -21,6 +21,8 @@ export function validAsset(file, data) {
   if (type === 'jpg' || type === 'jpeg') return data[0] === 255 && data[1] === 216 && data.at(-1) === 217;
   if (type === 'webp' || type === 'wav') return at(0, 'RIFF') && at(8, type === 'wav' ? 'WAVE' : 'WEBP');
   if (type === 'mp4') return at(4, 'ftyp');
+  if (type === 'xml') return /<urlset\b[^>]*>[\s\S]*<loc>https:\/\/[^<]+<\/loc>[\s\S]*<\/urlset>/.test(data.toString());
+  if (type === 'txt') return /^Sitemap: https:\/\//m.test(data.toString());
   return ['js', 'css', 'html'].includes(type);
 }
 
@@ -102,6 +104,12 @@ export function auditSite(root, projects) {
   const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0'));
   const index = readFileSync(join(root, 'index.html'), 'utf8');
   const { assets, links, issues, images, views } = siteReferences(projects, index);
+  for (const file of ['english.js', 'robots.txt', 'sitemap.xml', 'images/common/share.png']) assets.add(file);
+  const canonical = index.match(/rel="canonical" href="([^"]+)"/)?.[1];
+  if (!canonical || !index.includes('property="og:url" content="' + canonical + '"') ||
+      !index.includes('property="og:image" content="' + canonical + 'images/common/share.png"')) {
+    issues.push({ level: '阻止', id: 'site', code: 'share.url', message: '分享地址或预览图与首页网址不一致' });
+  }
   if ([...tracked].some(file => /^(?:updates\/|\.wrangler\/|\.vs\/|reports\/publication-check\.md$)|(?:^|\/)\.env(?:\.|$)/i.test(file))) {
     issues.push({ level: '阻止', id: 'site', code: 'privacy.tracked', message: 'Git 已跟踪原始报告、编辑器缓存、环境配置或本地检查结果' });
   }
@@ -115,6 +123,12 @@ export function auditSite(root, projects) {
       try {
         const data = readFileSync(join(root, file));
         if (!validAsset(file, data)) problem = '为空或文件格式不符';
+        else if (file === 'images/common/share.png' && (data.readUInt32BE(16) !== 1200 || data.readUInt32BE(20) !== 630)) {
+          problem = '预览图尺寸与分享信息不一致';
+        } else if (file === 'robots.txt' && !data.toString().includes('Sitemap: ' + canonical + 'sitemap.xml') ||
+                   file === 'sitemap.xml' && !data.toString().includes('<loc>' + canonical + '</loc>')) {
+          problem = '站点地图与首页网址不一致';
+        }
         if (file.startsWith('pages/') && file.endsWith('.html')) {
           const targets = [...data.toString().matchAll(/(?:url=|href="|location\.replace\(')\.\.\/index\.html#\/([^"'?]*)/g)];
           const route = targets[0]?.[1];

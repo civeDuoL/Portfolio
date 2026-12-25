@@ -27,6 +27,7 @@ function routeLink(route, role, chapter, work, order = activePriority?.role === 
   if (order) params.set('pick', order);
   if (chapter) params.set('chapter', chapter);
   if (work) params.set('work', work);
+  if (english) params.set('lang', 'en');
   return '#/' + route + (params.size ? '?' + params : '');
 }
 
@@ -102,12 +103,12 @@ function routeLink(route, role, chapter, work, order = activePriority?.role === 
     const value = local ? hash : location.origin + location.pathname + hash;
     try {
       await navigator.clipboard.writeText(value);
-      message.textContent = local ? '已复制链接后缀，请接在网站地址后' : '链接已复制';
+      message.textContent = translate(local ? '已复制链接后缀，请接在网站地址后' : '链接已复制');
       clearTimeout(timeout);
       timeout = setTimeout(() => { message.textContent = ''; }, 2600);
     } catch {
       const input = manual.querySelector('input');
-      manual.querySelector('h2').textContent = local ? '复制后缀，接在网站地址后' : '手动复制链接';
+      manual.querySelector('h2').textContent = translate(local ? '复制后缀，接在网站地址后' : '手动复制链接');
       input.value = value;
       manual.showModal();
       input.select();
@@ -145,13 +146,19 @@ function routeLink(route, role, chapter, work, order = activePriority?.role === 
     else card.scrollIntoView({ block: 'center', behavior: 'instant' });
   }
 
-  function renderRoute() {
+  let navigation = 0;
+  async function renderRoute() {
+    const token = ++navigation;
     const previous = current;
     message.textContent = '';
     const [path, query] = location.hash.slice(1).replace(/^\//, '').split('?');
     let route = path.replace(/\/$/, '');
     try { route = decodeURIComponent(route); } catch { route = ''; }
     const params = new URLSearchParams(query);
+    const wantsEnglish = params.get('lang') === 'en';
+    if (wantsEnglish && !window.portfolioEnglish) await loadEnglish();
+    if (token !== navigation) return;
+    english = wantsEnglish && Boolean(window.portfolioEnglish);
     const requested = params.get('focus');
     let role = Object.hasOwn(perspectives, requested) ? requested : 'all';
     let list = recommendations(projects, role);
@@ -174,10 +181,10 @@ function routeLink(route, role, chapter, work, order = activePriority?.role === 
     if (fallback || (params.has('pick') && (!order || order !== params.get('pick')))) {
       history.replaceState(history.state, '', routeLink(route, role, chapter));
     }
-    current = { page, route, role, chapter, order };
+    current = { page, route, role, chapter, order, english };
     if (manual.open) manual.close();
     if (!wechat.hidden) showWechat(false);
-    if (previous?.route === route && previous.role === role && previous.order === order) {
+    if (previous?.route === route && previous.role === role && previous.order === order && previous.english === english && wantsEnglish === english) {
       markChapter(chapter);
       if (chapter) revealChapter(chapter);
       else if (previous.chapter) {
@@ -220,7 +227,7 @@ function routeLink(route, role, chapter, work, order = activePriority?.role === 
       reset.href = routeLink('portfolio', role, null, null, '');
       renderCards(list, role);
     }
-    document.querySelectorAll('.brand, [data-nav], .hero-actions a, .detail-toolbar .back-button, .project-actions a[href^="#/"]').forEach(link => {
+    document.querySelectorAll('.brand, [data-nav], .hero-actions a, .detail-toolbar .back-button').forEach(link => {
       link.href = routeLink(link.getAttribute('href').slice(2).split('?')[0], role);
     });
     for (const link of document.querySelectorAll('[data-focus]')) {
@@ -236,7 +243,12 @@ function routeLink(route, role, chapter, work, order = activePriority?.role === 
       if (active) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     }
-    document.title = (project ? project.name + '｜卢鸿宇作品集' : names[page]) + (role === 'all' ? '' : ' · ' + mode.label);
+    localize(target, wantsEnglish && !english);
+    const heading = english
+      ? (project ? translate(project.name) : { home: 'Portfolio', portfolio: 'Projects', about: 'About' }[page]) + ' | Hongyu Lu'
+      : project ? project.name + '｜卢鸿宇作品集' : names[page];
+    document.title = heading + (role === 'all' ? '' : ' · ' + translate(mode.label));
+    document.querySelector('.print-heading').textContent = document.title + '   /   portfolio-9c6.pages.dev';
     document.body.classList.toggle('fixed-page', page === 'home');
     if (chapter) {
       revealChapter(chapter);

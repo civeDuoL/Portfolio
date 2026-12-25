@@ -45,7 +45,7 @@ function initPracticeDemo(root) {
   function setLoop(index) {
     bar = index;
     loop.setAttribute('aria-pressed', String(bar !== null));
-    loop.textContent = bar === null ? '循环当前小节' : '循环第 ' + (bar + 1) + ' 小节';
+    loop.textContent = translate(bar === null ? '循环当前小节' : '循环第 ' + (bar + 1) + ' 小节');
   }
   function sync() {
     const index = positionBar();
@@ -72,7 +72,7 @@ function initPracticeDemo(root) {
   }
   audio.addEventListener('playing', () => {
     video.playbackRate = audio.playbackRate;
-    video.play().catch(() => { if (video.error) status.textContent = '录屏暂时无法播放，仍可试听音轨。'; });
+    video.play().catch(() => { if (video.error) status.textContent = translate('录屏暂时无法播放，仍可试听音轨。'); });
     cancelAnimationFrame(frame);
     tick();
   });
@@ -89,7 +89,7 @@ function initPracticeDemo(root) {
     sync();
   });
   audio.addEventListener('ratechange', () => { video.playbackRate = audio.playbackRate; });
-  audio.addEventListener('error', () => { status.textContent = '这条音轨暂时无法播放，请切换音轨重试。'; });
+  audio.addEventListener('error', () => { status.textContent = translate('这条音轨暂时无法播放，请切换音轨重试。'); });
   video.addEventListener('loadeddata', sync);
   bars.forEach((button, i) => button.addEventListener('click', () => {
     if (bar !== null) setLoop(i);
@@ -119,7 +119,7 @@ function initPracticeDemo(root) {
     audio.src = 'media/midnight/' + button.dataset.track + '.wav';
     audio.currentTime = position;
     if (resume) audio.play().catch(error => {
-      if (error.name !== 'AbortError') status.textContent = '请点击播放继续试听。';
+      if (error.name !== 'AbortError') status.textContent = translate('请点击播放继续试听。');
     });
   }));
 }

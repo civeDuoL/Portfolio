@@ -91,6 +91,7 @@ async function checkShowcase(width) {
   }
   await act('location.hash="/project-pocket-practice?focus=product"');
   await act('document.querySelector(".project-actions a").click()');
+  assert.equal(await evaluate('document.activeElement.dataset.chapter'), 'progress');
   await act('document.querySelector("[data-practice]").scrollIntoView({block:"center",behavior:"instant"})');
   const demo = await evaluate(`(async () => {
     const root = document.querySelector('[data-practice]');
@@ -136,11 +137,18 @@ async function checkShowcase(width) {
   assert.ok(await evaluate('Array.from(document.querySelectorAll("[data-practice] :is(audio,video)")).every(m=>m.paused)'));
   for (const [id, count] of Object.entries({rizhi:5, bbhf:4, pianote:3, 'pocket-practice':4, 'mir-agent':2})) {
     await act(`location.hash="/project-${id}"`);
-    assert.equal(await evaluate(`Promise.all([...document.querySelectorAll('.project-gallery__slide img')].map(async img => {
-      await img.decode();
-      const viewport = img.closest('.gallery-viewport');
-      return !!img.alt && img.naturalWidth > 0 && img.width === viewport.clientWidth && img.height === viewport.clientHeight;
-    })).then(results => results.filter(Boolean).length)`), count, id + ' images at ' + width);
+    assert.equal(await evaluate('document.querySelectorAll(".project-gallery__slide img[src]").length'), 1);
+    assert.equal(await evaluate(`(async () => {
+      const images = [...document.querySelectorAll('.project-gallery__slide img')];
+      for (const [index, img] of images.entries()) {
+        if (index) document.querySelector('.project-gallery__arrow--next').click();
+        await img.decode();
+        const viewport = img.closest('.gallery-viewport');
+        if (!img.alt || !img.naturalWidth || img.width !== viewport.clientWidth || img.height !== viewport.clientHeight) return index;
+      }
+      for (let i = 1; i < images.length; i++) document.querySelector('.project-gallery__arrow--prev').click();
+      return images.length;
+    })()`), count, id + ' images at ' + width);
     if (id === 'rizhi') assert.ok(await evaluate('document.querySelector(".project-gallery img").src.includes("/v1.4.0/tasks.png")'));
     assert.ok(await evaluate('document.querySelector(".gallery-controls").offsetHeight < 80'), 'gallery controls wrap at ' + width);
     await snap('gallery-' + id + width);
@@ -225,8 +233,75 @@ async function checkJobEditor(width) {
   assert.equal(await evaluate('location.hash'), '#/portfolio?focus=product');
   console.log('job matching passed', width);
 }
-const timer = setTimeout(() => chrome.kill(), 250000);
-try {
+async function checkQuality() {
+  console.log(dir);
+  assert.equal(await evaluate('typeof window.portfolioEnglish'), 'undefined');
+  await send('Emulation.setEmulatedMedia', { features: [
+    { name: 'prefers-color-scheme', value: 'dark' }, { name: 'prefers-reduced-motion', value: 'reduce' }
+  ] });
+  await act('document.querySelector("#language").click()');
+  await evaluate(`(async () => {
+    for(let i=0; i<100 && document.documentElement.lang!=='en'; i++) await new Promise(r=>setTimeout(r,30));
+  })()`);
+  assert.equal(await evaluate('document.documentElement.lang'), 'en');
+  assert.equal(await evaluate('translate("更新后的原文尚无翻译")'), '更新后的原文尚无翻译');
+  assert.equal(await evaluate('document.documentElement.dataset.theme'), 'dark');
+  assert.equal(await evaluate('document.activeElement.dataset.chapter'), 'results');
+  await act('document.querySelector("#theme").click()');
+  assert.equal(await evaluate('document.documentElement.dataset.theme'), 'light');
+  await act('document.querySelector("#theme").click()');
+  assert.equal(await evaluate('localStorage.getItem("portfolio-theme")'), 'dark');
+  const missing = new Set();
+  for (const width of [320,390,768,1440]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 990, deviceScaleFactor: 1, mobile: false });
+    for (const role of ['all','algorithm','product','development']) {
+      const ids = await evaluate(`recommendations(projects, "${role}").map(p=>p.id)`);
+      for (const route of ['', 'about', 'portfolio', ...ids.map(id => 'project-' + id)]) {
+        await act(`location.hash='/${route}?focus=${role}&lang=en'`);
+        const content = await evaluate(`(() => {
+          const view = document.querySelector('main.is-active');
+          const header = document.querySelector('.site-header');
+          const remaining = [...view.querySelectorAll('*')].flatMap(el =>
+            [...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue.trim())
+              .concat([el.getAttribute('aria-label'),el.getAttribute('alt')]))
+            .filter(v=>v && /[一-鿿]/.test(v) && !v.includes('@') && !/\\d{8}/.test(v));
+          const body = view.querySelector('.hero-copy') || view;
+          return { remaining, fits: [...view.querySelectorAll('.perspectives a:not([hidden])')].every(a=>a.scrollWidth<=a.clientWidth) &&
+            document.body.scrollWidth <= document.documentElement.clientWidth &&
+            header.scrollWidth <= header.clientWidth && body.scrollWidth <= body.clientWidth,
+            widths: [header,body,document.body].map(el=>[el.clientWidth,el.scrollWidth]),
+            lost: [...view.querySelectorAll('a[href^="#/"]')].some(a=>!a.hash.includes('lang=en')) };
+        })()`);
+        content.remaining.forEach(v=>missing.add(v));
+        if (role === 'all' && ['', 'portfolio', 'project-pianote', 'about'].includes(route)) await snap('en-' + (route || 'home') + width);
+        assert.ok(content.fits && !content.lost, JSON.stringify({width, role, route, ...content}));
+      }
+    }
+    console.log('English layouts passed',width);
+  }
+  assert.deepEqual([...missing], []);
+  await act('location.hash="/portfolio?focus=development&pick=bbhf.pianote&lang=en"');
+  await act('document.querySelector(".project-card").click()');
+  await act('document.querySelector(".project-credits a").click()');
+  assert.ok(await evaluate('location.hash.includes("pick=bbhf.pianote") && !!document.activeElement.closest(".report-body")'));
+  await act('document.querySelector("#language").click()');
+  assert.equal(await evaluate('document.documentElement.lang'), 'zh-CN');
+  assert.ok(await evaluate('!!document.activeElement.closest(".report-body")'));
+  await act('location.hash="/project-pianote?focus=algorithm&chapter=results"');
+  await send('Emulation.setEmulatedMedia', { media:'print' });
+  await act('void 0');
+  assert.ok(await evaluate(`document.querySelector('.comparison table').offsetWidth>0 &&
+    !document.querySelector('.site-header').offsetWidth && !document.querySelector('.comparison-plot').offsetWidth`));
+  for (const route of ['project-pianote', 'portfolio', 'about', '']) {
+    await act(`location.hash='/${route}'`);
+    assert.equal(await evaluate('[...document.querySelectorAll("main")].filter(el=>el.offsetHeight).length'),1);
+    const {data} = await send('Page.printToPDF', {preferCSSPageSize:true});
+    assert.ok(data.length > 5000);
+    if (process.argv.includes('--screenshots')) writeFileSync(join(dir, (route || 'home') + '.pdf'), Buffer.from(data,'base64'));
+  }
+  console.log('language, theme, anchors and print passed');
+}
+async function run() {
   const { targetInfos } = await send('Target.getTargets');
   const page = targetInfos.find(t => t.type === 'page');
   sessionId = (await send('Target.attachToTarget', { targetId: page.targetId, flatten: true })).sessionId;
@@ -241,6 +316,10 @@ try {
   assert.ok(await evaluate(`projectIcon({id:'unlisted',name:'<test>'}).includes('&lt;')`));
   assert.equal(await evaluate('document.activeElement.dataset.chapter'), 'results');
   assert.equal(await evaluate('document.querySelector(".project-case h1").textContent'), 'Pianote');
+  if (process.argv.includes('--quality')) {
+    await checkQuality();
+    return;
+  }
   // Keep the real clipboard untouched while testing both success and failure.
   await evaluate('Object.defineProperty(navigator, "clipboard", { value: { writeText: async value => { window.copied = value; } } }); true');
   console.log(dir, count);
@@ -480,6 +559,10 @@ try {
   assert.deepEqual(await evaluate('[...document.querySelectorAll(".project-card")].slice(0,2).map(a=>a.dataset.project)'), ['bbhf','pianote']);
   assert.ok(await evaluate('!document.querySelector("#job-text").value'));
   console.log('direct application link passed');
+}
+const timer = setTimeout(() => chrome.kill(), 250000);
+try {
+  await run();
 } finally {
   clearTimeout(timer);
   chrome.kill();

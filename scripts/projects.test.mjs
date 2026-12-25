@@ -37,6 +37,26 @@ const empty = parseReport('Other.md', '# Other\n## 项目简介\n一份简单的
 
 const today = '2026-12-25';
 const example = { ...empty, date: today, credits: [{ label: '个人贡献', text: '设计界面' }] };
+
+test('正式首页、分享预览、结构化数据和站点地图使用统一公开地址', () => {
+  const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+  const url = 'https://portfolio-9c6.pages.dev/';
+  const html = read('index.html');
+  const profile = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.equal(profile.url, url);
+  assert.equal(profile.mainEntity['@type'], 'Person');
+  assert.ok(html.includes('rel="canonical" href="' + url + '"'));
+  assert.ok(html.includes('property="og:image" content="' + url + 'images/common/share.png"'));
+  assert.ok(read('robots.txt').includes('Sitemap: ' + url + 'sitemap.xml'));
+  assert.ok(read('sitemap.xml').includes('<loc>' + url + '</loc>'));
+  assert.ok(!read('sitemap.xml').includes('#/'));
+});
+
+test('分享资源拒绝空图或缺少地址的站点地图', () => {
+  assert.equal(validAsset('share.png', Buffer.alloc(0)), false);
+  assert.equal(validAsset('sitemap.xml', Buffer.from('<urlset/>')), false);
+  assert.equal(validAsset('robots.txt', Buffer.from('User-agent: *')), false);
+});
 const results = (...items) => ({ ...example, sections: [{ kind: 'results', title: '验证结果', items }] });
 const findings = (p, previous = []) => auditProjects([p], previous, today).map(i => i.code);
 

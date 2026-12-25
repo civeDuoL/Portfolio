@@ -6,6 +6,23 @@
   <meta name="format-detection" content="telephone=no,email=no">
   <meta name="description" content="卢鸿宇的个人项目作品集，展示 MIR、音频算法、产品设计与软件开发实践。">
   <title>卢鸿宇｜个人作品集</title>
+  <link rel="canonical" href="https://portfolio-9c6.pages.dev/">
+  <link rel="icon" type="image/svg+xml" href="images/common/favicon.svg">
+  <meta name="theme-color" content="#f8f7fc">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:title" content="卢鸿宇｜个人作品集">
+  <meta property="og:description" content="从实时钢琴跟谱到日常规划，探索音乐算法、产品设计和软件开发。">
+  <meta property="og:url" content="https://portfolio-9c6.pages.dev/">
+  <meta property="og:image" content="https://portfolio-9c6.pages.dev/images/common/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="卢鸿宇个人作品集 · 音乐算法、产品设计、软件开发">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"ProfilePage","url":"https://portfolio-9c6.pages.dev/","mainEntity":{"@type":"Person","name":"卢鸿宇","alternateName":"Hongyu Lu","knowsAbout":["音乐信息检索","音频算法","产品设计","软件开发"]}}
+  </script>
+  <script src="appearance.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="fixed-page">
@@ -16,7 +33,18 @@
       <a href="#/portfolio" data-nav="portfolio">项目</a>
       <a href="#/about" data-nav="about">关于我</a>
     </nav>
+    <div class="site-tools">
+      <button type="button" id="language" lang="en" aria-label="Switch to English">EN</button>
+      <button type="button" id="theme" aria-label="深色模式" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g></svg>
+      </button>
+      <button type="button" id="print" aria-label="打印当前页" title="打印当前页">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3m-1-6h1M6 14h12v7H6z"/></svg>
+      </button>
+    </div>
   </header>
+  <p id="language-note" role="status" hidden></p>
+  <div class="print-heading">LU HONGYU · PORTFOLIO</div>
 
   <main class="spa-view home-main is-active" data-route="home" tabindex="-1">
     <p class="site-notice"><span></span> RESEARCH · DESIGN · DEVELOPMENT</p>
@@ -24,7 +52,7 @@
       <div class="logo-placeholder">
         <span class="orbit orbit-one" aria-hidden="true"></span>
         <span class="orbit orbit-two" aria-hidden="true"></span>
-        <img src="images/common/lhy-logo.svg" alt="卢鸿宇个人 Logo" loading="lazy" decoding="async">
+        <img src="images/common/lhy-logo.svg" alt="卢鸿宇个人 Logo" decoding="async" loading="lazy" fetchpriority="high">
         <div class="sound-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       </div>
       <div class="hero-copy">
@@ -128,7 +156,7 @@
     <article class="project-case"></article>
   </main>
 
-  <dialog id="job-editor" aria-labelledby="job-title" aria-describedby="job-privacy">
+  <dialog id="job-editor" lang="zh-CN" aria-labelledby="job-title" aria-describedby="job-privacy">
     <header>
       <div>
         <h2 id="job-title">岗位定制</h2>
@@ -186,6 +214,7 @@
   <script src="practice-demo.js"></script>
   <script src="project-renderer.js"></script>
   <script src="project-gallery.js"></script>
+  <script src="language.js"></script>
   <script src="page-transition.js"></script>
   <script src="job-editor.js"></script>
 </body>

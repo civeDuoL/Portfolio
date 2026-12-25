@@ -49,8 +49,8 @@ function galleryMarkup(project, gallery) {
 	const { folder, slides, note } = gallery;
 	return `<div class="work-image project-gallery showcase-gallery gallery-${escapeHTML(project.id)}" data-project-gallery>
 		<div class="gallery-viewport"><div class="project-gallery__track">
-			${slides.map(([file, caption]) => `<figure class="project-gallery__slide" data-caption="${escapeHTML(caption)}">
-				<img src="images/${folder}/${file}" alt="${escapeHTML(project.name + ' · ' + caption)}" draggable="false" decoding="async">
+			${slides.map(([file, caption], i) => `<figure class="project-gallery__slide" data-caption="${escapeHTML(caption)}">
+				<img ${i ? 'data-src' : 'src'}="images/${folder}/${file}" alt="${escapeHTML(project.name + ' · ' + caption)}" draggable="false" decoding="async">
 			</figure>`).join('')}
 		</div></div>
 		<div class="gallery-copy"><small>${escapeHTML(note)}</small><p class="project-gallery__caption" aria-live="polite"></p></div>
@@ -89,7 +89,7 @@ function initGallery(gallery) {
 	const zoom = viewer.querySelector('[data-zoom]');
 	function setSize(large) {
 		zoom.setAttribute('aria-pressed', String(large));
-		zoom.textContent = large ? '适应窗口' : '原图大小';
+		zoom.textContent = translate(large ? '适应窗口' : '原图大小');
 		image.classList.toggle('natural', large);
 		image.parentElement.scrollTo(0, 0);
 	}
@@ -102,10 +102,11 @@ function initGallery(gallery) {
 			const isActive = dotIndex === currentIndex;
 			dot.classList.toggle('active', isActive);
 			dot.setAttribute('aria-current', String(isActive));
-			dot.setAttribute('aria-label', isActive ? `当前为第 ${dotIndex + 1} 张图片` : `第 ${dotIndex + 1} 张图片`);
+			dot.setAttribute('aria-label', translate(isActive ? `当前为第 ${dotIndex + 1} 张图片` : `第 ${dotIndex + 1} 张图片`));
 		});
 		if (caption) caption.textContent = slides[currentIndex].dataset.caption || '';
 		const slide = slides[currentIndex].querySelector('img');
+		if (!slide.hasAttribute('src')) slide.src = slide.dataset.src;
 		image.src = slide.src;
 		image.alt = slide.alt;
 		viewer.querySelector('p').textContent = [(currentIndex + 1) + ' / ' + slides.length,
