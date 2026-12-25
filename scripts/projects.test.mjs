@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planUpdates, parseReport, rankingChanges } from './projects.mjs';
 import ranking from '../perspectives.js';
+import story from '../project-story.js';
 
 const { recommendations } = ranking;
+const { buildStory } = story;
 const sample = `# 临时项目｜本地示例
 阶段：原型
 ## 项目简介
@@ -166,4 +168,86 @@ test('新增项目按实际内容进入相关视角，弱关联和无关项目�
   assert.deepEqual(recommendations(items, 'algorithm').map(p => p.id), ['strong']);
   assert.deepEqual(recommendations(items, 'product'), []);
   assert.deepEqual(recommendations(items, 'development'), []);
+});
+
+test('全部已发布视角复用来源内容、表格和章节地址，调整顺序不改变原报告', () => {
+  const generated = readFileSync(new URL('../projects.generated.js', import.meta.url), 'utf8');
+  const projects = JSON.parse(generated.slice(generated.indexOf('[')).trim().replace(/;$/, ''));
+  const before = JSON.stringify(projects);
+  for (const role of ['all', 'algorithm', 'product', 'development']) {
+    for (const view of recommendations(projects, role)) {
+      const source = projects.find(p => p.id === view.id);
+      const { sections } = buildStory(view, role);
+      assert.equal(sections.length, source.sections.length);
+      assert.deepEqual(sections.map(s => s.chapter), view.sections.map(s => s.chapter));
+      for (const section of sections) {
+        assert.ok(section.heading && section.label);
+        const original = view.sections.find(s => s.chapter === section.chapter);
+        const contents = items => items.map(i => JSON.stringify([i.title, i.text, i.table])).sort();
+        assert.deepEqual(contents(section.items), contents(original.items));
+        for (const item of section.items.filter(i => i.aside)) {
+          assert.ok(item.main + item.aside.text === item.text || item.aside.text + item.main === item.text);
+        }
+        for (const item of section.items.filter(i => i.blocks)) {
+          const sentences = item.text.split(/(?<=[。！？])/u).filter(Boolean).sort();
+          assert.deepEqual(item.blocks.flatMap(b => b.text.split(/(?<=[。！？])/u)).filter(Boolean).sort(), sentences);
+        }
+      }
+    }
+  }
+  assert.equal(JSON.stringify(projects), before);
+});
+
+test('研究问题和方法先于结果，限制与计划可分辨且链接保持兼容', () => {
+  const p = parseReport('低延迟钢琴自动转录.md', '# 项目\n## 项目简介\n记录起音。\n## 实验结果\n实测数据。\n## 本期进展\n完成配对评估。\n## 下一步与展示边界\n下一步将验证延迟。正式测试尚未运行。');
+  const view = recommendations([p], 'algorithm')[0];
+  const { sections, question } = buildStory(view, 'algorithm');
+  assert.ok(question.endsWith('？'));
+  assert.deepEqual(sections.map(s => s.chapter), ['progress', 'results', 'limits']);
+  assert.equal(sections[0].items[0].label, '样本与匹配规则');
+  assert.deepEqual(sections[2].items[0].blocks.map(b => b.tone), ['boundary','plan']);
+});
+
+test('同一份练习报告按岗位从不同问题切入，无额外数据副本', () => {
+  const p = parseReport('Pianote.md', sample + '\n## 本期进展\n- **练习流程** 选择曲目。\n- **自由练习** 使用 MatchMaker 跟谱。\n- **原曲演奏** 生成练习报告。');
+  const views = ['algorithm','product','development'].map(role => buildStory(recommendations([p], role)[0], role));
+  assert.equal(new Set(views.map(v => v.question)).size, 3);
+  const methods = views.map(v => v.sections.find(s => s.kind === 'progress'));
+  assert.deepEqual(methods.map(s => s.items[0].label), ['谱面对齐', '选曲与准备', '客户端与分析进程']);
+  assert.deepEqual(methods.map(s => s.chapter), ['progress','progress','progress']);
+});
+
+test('产品视角先展示练习操作，技术补充保留完整原句，改写后无法匹配时保留整段', () => {
+  const entry = body => {
+    const p = parseReport('Pianote.md', sample + '\n## 本期进展\n- **自由练习** ' + body);
+    const view = buildStory(recommendations([p], 'product')[0], 'product');
+    return view.sections.find(s => s.kind === 'progress').items[0];
+  };
+  const split = entry('Unity 负责采音。可以分段练习。');
+  assert.equal(split.main, '可以分段练习。');
+  assert.equal(split.aside.text, 'Unity 负责采音。');
+  const updated = entry('练习时可以切换速度。');
+  assert.equal(updated.aside, undefined);
+  assert.equal(updated.text, '练习时可以切换速度。');
+});
+
+test('带日期的版本记录沿用项目进展标题，不套用旧版的使用流程', () => {
+  const p = parseReport('Pianote.md', sample + '\n## 项目进展\n- **2026-01-01 · v1** 记录版本变化。');
+  const view = buildStory(recommendations([p], 'product')[0], 'product');
+  const progress = view.sections.find(s => s.kind === 'progress');
+  assert.equal(progress.label, '项目进展');
+  assert.equal(progress.heading, '项目进展');
+});
+
+test('新项目按已提供的公开章节展示，没有结果时不生成结果或虚构问题', () => {
+  const p = parseReport('New.md', '# New\n## 项目简介\n交互设计。\n## 使用场景\n真实场景。\n## 设计决策\n方案选择。\n## 交互流程\n具体操作。\n## 技术选型\n客户端。\n## 技术难点\n数据导入。\n## 下一步\n计划开展用户测试。');
+  for (const role of ['product','development']) {
+    const { sections, question } = buildStory(recommendations([p], role)[0], role);
+    assert.equal(question, undefined);
+    assert.equal(sections[0].heading, role === 'product' ? '使用场景' : '技术选型');
+    assert.equal(sections.length, 6);
+    assert.ok(!sections.some(s => s.kind === 'results'));
+    assert.equal(sections.at(-1).kind, 'limits');
+  }
+  assert.deepEqual(buildStory(recommendations([empty], 'all')[0], 'all').sections, []);
 });

@@ -77,26 +77,35 @@ function reportTable(table, title) {
     ).join('')}</tbody></table></div>`;
 }
 
+function renderEntry(item, heading) {
+  if (item.table) return reportTable(item.table, heading);
+  const label = item.label || item.title;
+  const title = label ? '<h3>' + escapeHTML(label) + '</h3>' : '';
+  const tone = item.tone ? ' story-' + item.tone : '';
+  const note = item.aside
+    ? `<span class="story-note"><strong>${escapeHTML(item.aside.caption)}</strong>${escapeHTML(item.aside.text)}</span>` : '';
+  return `<div class="report-paragraph${tone}">${title}<p>${escapeHTML(item.main || item.text)}${note}</p></div>`;
+}
+
 function renderSection(section, index, project, role) {
-  const { chapter } = section;
-  const cards = section.items.every(item => item.title);
-  const body = section.items.map(item => {
-    if (item.table) return reportTable(item.table, section.title);
-    const label = item.title ? '<h3>' + escapeHTML(item.title) + '</h3>' : '';
-    return `<div class="${cards ? 'feature-card' : 'report-paragraph'}">${label}<p>${escapeHTML(item.text)}</p></div>`;
-  }).join('');
+  const { chapter, heading } = section;
+  const entries = section.items.flatMap(item => item.blocks || item);
+  const body = entries.map(item => renderEntry(item, heading)).join('');
+  const numbered = entries.length > 1 && !['results', 'limits'].includes(section.kind);
   return `<section class="case-study-section report-section" data-chapter="${chapter}" tabindex="-1" aria-labelledby="heading-${chapter}">
-    <div class="case-section-header"><div><p class="case-kicker"><a href="${routeLink('project-' + project.id, role)}" aria-label="返回${escapeHTML(project.name)}项目概览">${escapeHTML(project.name)} ↑</a> · ${String(index + 1).padStart(2, '0')} / ${section.kind.toUpperCase()}</p>
-    <h2 id="heading-${chapter}">${escapeHTML(section.title)}</h2></div>
-    <button type="button" class="copy-link" data-copy="${chapter}" aria-label="复制「${escapeHTML(section.title)}」章节链接">复制章节链接</button></div>
-    <div class="${cards ? 'feature-grid' : 'report-body'}">${body}</div>
+    <div class="case-section-header"><div><p class="case-kicker"><a href="${routeLink('project-' + project.id, role)}" aria-label="返回${escapeHTML(project.name)}项目概览">${escapeHTML(project.name)} ↑</a> · ${String(index + 1).padStart(2, '0')} / ${escapeHTML(section.label)}</p>
+    <h2 id="heading-${chapter}">${escapeHTML(heading)}</h2></div>
+    <button type="button" class="copy-link" data-copy="${chapter}" aria-label="复制「${escapeHTML(heading)}」章节链接">复制章节链接</button></div>
+    <div class="report-body${numbered ? ' story-steps' : ''}">${body}</div>
   </section>`;
 }
 
 function renderDetail(project, role, list) {
   const container = document.querySelector('.project-case');
   const links = projectArt.get(project.id)?.links || [];
-  const { status, date, sections } = project;
+  const { status, date } = project;
+  const { question, sections } = buildStory(project, role);
+  const subtitle = question || project.subtitle;
   const route = 'project-' + project.id;
   const next = list[(list.indexOf(project) + 1) % list.length];
   container.innerHTML = `
@@ -105,18 +114,17 @@ function renderDetail(project, role, list) {
       <div class="work-info">
         <div class="work-index">${[status, date].filter(Boolean).map(escapeHTML).join(' · ')}</div>
         <h1>${escapeHTML(project.name)}</h1>
-        ${project.subtitle ? '<p class="project-subtitle">' + escapeHTML(project.subtitle) + '</p>' : ''}
-        ${role !== 'all' ? emphasis(project, true) : ''}
+        ${subtitle ? '<p class="project-subtitle">' + escapeHTML(subtitle) + '</p>' : ''}
         <p class="work-summary">${escapeHTML(project.intro)}</p>
-        ${role === 'all' ? emphasis(project, true) : ''}
+        ${emphasis(project, true)}
         ${tagList(project, role, true)}
         <div class="project-actions">${links.map(([label, url], i) =>
           `<a class="project-link ${i ? 'secondary' : ''}" href="${url}" ${url.startsWith('https:') ? 'target="_blank" rel="noopener noreferrer"' : ''}>${label} ↗</a>`
         ).join('')}</div>
       </div>
     </section>
-    <nav class="chapter-links" aria-label="章节导航">${sections.map(s =>
-      `<a href="${routeLink(route, role, s.chapter)}">${escapeHTML(s.title)} ↓</a>`
+    <nav class="chapter-links" aria-label="章节导航">${sections.map((s, i) =>
+      `<a data-target="${s.chapter}" href="${routeLink(route, role, s.chapter)}" aria-label="${escapeHTML(s.label + ' · ' + s.heading)}"><span>${String(i + 1).padStart(2, '0')}</span> ${escapeHTML(s.label)}</a>`
     ).join('')}</nav>
     ${sections.map((section, i) => renderSection(section, i, project, role)).join('')}
     <nav class="project-footer" aria-label="继续浏览">

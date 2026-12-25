@@ -118,6 +118,13 @@ function routeLink(route, role, chapter) {
     section.scrollIntoView({ behavior: 'instant' });
   }
 
+  function markChapter(chapter) {
+    for (const link of document.querySelectorAll('.chapter-links a')) {
+      if (link.dataset.target === chapter) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
   function restoreCard() {
     const card = [...document.querySelectorAll('.project-card')].find(c => c.dataset.project === returnCard.id);
     if (!card) return;
@@ -152,6 +159,7 @@ function routeLink(route, role, chapter) {
     if (manual.open) manual.close();
     if (!wechat.hidden) showWechat(false);
     if (previous?.route === route && previous.role === role) {
+      markChapter(chapter);
       if (chapter) revealChapter(chapter);
       else if (previous.chapter) {
         window.scrollTo({ top: 0, behavior: 'instant' });
@@ -180,7 +188,10 @@ function routeLink(route, role, chapter) {
       return link;
     }));
     document.querySelector('.portfolio-heading p:last-child').textContent = list.length + ' 个项目 · ' + mode.intro;
-    if (project) renderDetail(project, role, list);
+    if (project) {
+      renderDetail(project, role, list);
+      markChapter(chapter);
+    }
     if (page === 'portfolio') renderCards(list, role);
     document.querySelectorAll('.brand, [data-nav], .hero-actions a, .detail-toolbar .back-button, .project-actions a[href^="#/"]').forEach(link => {
       link.href = routeLink(link.getAttribute('href').slice(2).split('?')[0], role);

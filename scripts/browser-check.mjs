@@ -47,7 +47,7 @@ async function snap(name) {
     writeFileSync(join(dir, name + '.png'), Buffer.from(data, 'base64'));
   }
 }
-const timer = setTimeout(() => chrome.kill(), 60000);
+const timer = setTimeout(() => chrome.kill(), 100000);
 try {
   const { targetInfos } = await send('Target.getTargets');
   const page = targetInfos.find(t => t.type === 'page');
@@ -152,7 +152,38 @@ try {
       }
       await act('document.querySelector(".back-button").click()');
     }
-    console.log('passed', width);
+    // Exercise every role-specific detail, including projects below the first row.
+    let combinations = count;
+    for (const role of ['algorithm', 'product', 'development']) {
+      const ids = await evaluate(`recommendations(projects, "${role}").map(p => p.id)`);
+      for (const id of ids) {
+        await act(`location.hash="/project-${id}?focus=${role}"`);
+        const detail = await evaluate(`(() => {
+          const sections = [...document.querySelectorAll('.report-section')];
+          return {
+            name: document.querySelector('.project-case h1')?.innerText,
+            sections: sections.map(s => s.dataset.chapter),
+            headings: sections.map(s => s.querySelector('h2').innerText),
+            links: [...document.querySelectorAll('.chapter-links a')].map(a => a.dataset.target),
+            fits: document.body.scrollWidth <= document.documentElement.clientWidth
+          };
+        })()`);
+        assert.ok(detail.fits && detail.name, role + '/' + id);
+        assert.deepEqual(detail.sections, detail.links);
+        assert.ok(detail.headings.every(Boolean));
+        if (id === 'amt' || id === 'pianote') {
+          assert.ok(detail.sections.indexOf('progress') < detail.sections.indexOf('results'));
+        }
+        if (id === 'musicsearch') assert.ok(!detail.sections.includes('results'));
+        if (id === 'pianote' && role === 'product' || id === 'amt' && role === 'algorithm') {
+          await act('document.querySelector(".chapter-links a").click()');
+          assert.equal(await evaluate('document.querySelector(".chapter-links [aria-current]").dataset.target'), detail.sections[0]);
+          await snap(id + '-' + role + width);
+        }
+        combinations++;
+      }
+    }
+    console.log('passed', width, combinations, 'project views');
   }
   await act('location.hash="/project-rizhi?focus=algorithm&chapter=development"');
   assert.equal(await evaluate('location.hash'), '#/project-rizhi?chapter=development');

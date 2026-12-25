@@ -90,15 +90,16 @@ function rankProject(project, role, text, sections) {
   return { score: scores[role], roles };
 }
 
-// Reorder independent items, keeping methods, result tables and their caveats together.
+// A method or design needs context before the reader sees its evaluation.
+const chapterOrder = {
+  all: ['product', 'progress', 'algorithm', 'development', 'results', 'limits'],
+  algorithm: ['algorithm', 'progress', 'results', 'product', 'development', 'limits'],
+  product: ['product', 'progress', 'results', 'development', 'algorithm', 'limits'],
+  development: ['development', 'progress', 'algorithm', 'results', 'product', 'limits']
+};
+
 function readingOrder(project, role) {
-  const order = section => {
-    if (section.kind === 'limits') return -1;
-    if (role === 'all') return 0;
-    if (section.kind === role) return 100;
-    const best = Math.max(...section.items.map(item => relevance(itemText(item), role)));
-    return best + (section.kind === 'results' && role === 'algorithm' ? 5 : 0);
-  };
+  const order = chapterOrder[role];
   // Assign links before sorting so a change of perspective keeps the same destination.
   const counts = new Map();
   const named = project.sections.map(section => {
@@ -106,11 +107,7 @@ function readingOrder(project, role) {
     counts.set(section.kind, count);
     return { ...section, chapter: count === 1 ? section.kind : section.kind + '-' + count };
   });
-  return named.sort((a, b) => order(b) - order(a)).map(section => {
-    if (section.kind !== 'progress' || role === 'all' || section.items.some(i => !i.title)) return section;
-    const items = [...section.items].sort((a, b) => relevance(itemText(b), role) - relevance(itemText(a), role));
-    return { ...section, items };
-  });
+  return named.sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
 }
 
 // Select complete source sentences. Anchors are optional; new reports fall back to evidence matches.
