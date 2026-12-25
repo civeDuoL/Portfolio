@@ -54,6 +54,7 @@
     <section class="project-section" aria-label="项目列表">
       <div class="section-title-row">
         <nav class="perspectives" aria-label="浏览视角"></nav>
+        <button class="job-open" type="button" aria-haspopup="dialog" hidden>岗位定制</button>
         <button class="copy-link" type="button" data-copy>复制视角链接</button>
         <div class="column-picker" role="radiogroup" aria-label="项目列表列数">
           <label>
@@ -70,6 +71,7 @@
           </label>
         </div>
       </div>
+      <a class="job-reset" hidden>恢复默认排序</a>
       <div class="project-grid" aria-live="polite"></div>
     </section>
   </main>
@@ -126,6 +128,47 @@
     <article class="project-case"></article>
   </main>
 
+  <dialog id="job-editor" aria-labelledby="job-title" aria-describedby="job-privacy">
+    <header>
+      <div>
+        <h2 id="job-title">岗位定制</h2>
+        <p id="job-privacy">职位描述只在本机分析，关闭即清空。链接仅保留视角和项目顺序。</p>
+      </div>
+      <button type="button" data-job-close aria-label="关闭并清空">×</button>
+    </header>
+    <div class="job-layout">
+      <section>
+        <div class="job-line">
+          <label for="job-text">职位描述</label>
+          <button type="button" data-job-sample>试用示例</button>
+          <button type="button" data-job-clear>清空</button>
+        </div>
+        <textarea id="job-text" rows="6" maxlength="16000" autocomplete="off" spellcheck="false" autofocus
+          placeholder="粘贴岗位职责和任职要求，例如：负责桌面应用开发，熟悉 Electron 和 JavaScript。"></textarea>
+        <label for="job-role">投递视角</label>
+        <select id="job-role" autocomplete="off"><option value="auto">自动判断</option></select>
+        <p id="job-hint">识别后，可点选需要纳入排序的要求。</p>
+        <div id="job-skills" role="group" aria-label="选择参与排序的要求"></div>
+        <p id="job-missing"></p>
+      </section>
+      <section class="job-results" aria-labelledby="job-ranking">
+        <h3 id="job-ranking">推荐顺序</h3>
+        <p id="job-status" role="status"></p>
+        <ol id="job-list"></ol>
+        <p class="job-footnote">每项要求最多计一次，同分沿用原顺序。技术栈仅说明项目用到的工具。</p>
+      </section>
+    </div>
+    <footer>
+      <label for="job-site">作品集网址（选填）</label>
+      <input id="job-site" type="url" autocomplete="off" spellcheck="false" placeholder="https://example.com/">
+      <div class="job-actions">
+        <input id="job-link" aria-label="投递链接" readonly autocomplete="off">
+        <a data-job-preview target="_blank" rel="noopener noreferrer">预览项目页 ↗</a>
+        <button type="button" data-job-copy>复制链接后缀</button>
+      </div>
+      <p id="job-feedback" role="status"></p>
+    </footer>
+  </dialog>
   <dialog id="manual-copy" aria-labelledby="copy-title">
     <h2 id="copy-title">手动复制链接</h2>
     <input type="text" readonly aria-label="链接" autofocus>
@@ -135,6 +178,7 @@
 
   <script src="projects.generated.js"></script>
   <script src="perspectives.js"></script>
+  <script src="job-match.js"></script>
   <script src="project-story.js"></script>
   <script src="project-credits.js"></script>
   <script src="project-cards.js"></script>
@@ -143,5 +187,6 @@
   <script src="project-renderer.js"></script>
   <script src="project-gallery.js"></script>
   <script src="page-transition.js"></script>
+  <script src="job-editor.js"></script>
 </body>
 </html>

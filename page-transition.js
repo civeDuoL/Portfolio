@@ -20,9 +20,11 @@ const perspectives = {
   }
 };
 
-function routeLink(route, role, chapter, work) {
+let activePriority;
+function routeLink(route, role, chapter, work, order = activePriority?.role === role ? activePriority.order : '') {
   const params = new URLSearchParams();
   if (role !== 'all') params.set('focus', role);
+  if (order) params.set('pick', order);
   if (chapter) params.set('chapter', chapter);
   if (work) params.set('work', work);
   return '#/' + route + (params.size ? '?' + params : '');
@@ -85,7 +87,7 @@ function routeLink(route, role, chapter, work) {
   document.addEventListener('click', async event => {
     const card = event.target.closest('.project-card');
     if (card && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
-      returnCard = { id: card.dataset.project, role: current.role, y: scrollY, width: innerWidth };
+      returnCard = { id: card.dataset.project, role: current.role, order: current.order, y: scrollY, width: innerWidth };
     }
     const link = event.target.closest('.chapter-links a, .project-credits a');
     if (link && link.hash === location.hash) revealChapter(current.chapter);
@@ -155,20 +157,27 @@ function routeLink(route, role, chapter, work) {
     let list = recommendations(projects, role);
     let project = list.find(p => route === 'project-' + p.id);
     // Previously shared links may ask for a direction this project no longer covers.
-    if (!project && role !== 'all' && projects.some(p => route === 'project-' + p.id)) {
+    const fallback = !project && role !== 'all' && projects.some(p => route === 'project-' + p.id);
+    if (fallback) {
       role = 'all';
       list = recommendations(projects, role);
       project = list.find(p => route === 'project-' + p.id);
-      history.replaceState(history.state, '', routeLink(route, role, params.get('chapter')));
     }
+    const priority = prioritizeProjects(list, fallback ? '' : params.get('pick'));
+    const { order } = priority;
+    list = priority.list;
+    activePriority = { role, order };
     const mode = perspectives[role];
     const page = project ? 'detail' : ['portfolio', 'about'].includes(route) ? route : 'home';
     if (page === 'home') route = '';
     const chapter = project?.sections.find(s => s.chapter === params.get('chapter'))?.chapter;
-    current = { page, route, role, chapter };
+    if (fallback || (params.has('pick') && (!order || order !== params.get('pick')))) {
+      history.replaceState(history.state, '', routeLink(route, role, chapter));
+    }
+    current = { page, route, role, chapter, order };
     if (manual.open) manual.close();
     if (!wechat.hidden) showWechat(false);
-    if (previous?.route === route && previous.role === role) {
+    if (previous?.route === route && previous.role === role && previous.order === order) {
       markChapter(chapter);
       if (chapter) revealChapter(chapter);
       else if (previous.chapter) {
@@ -190,6 +199,7 @@ function routeLink(route, role, chapter, work) {
     about.innerHTML = mode.title || defaults.about;
     bio.textContent = mode.about || defaults.bio;
     for (const link of document.querySelectorAll('[data-direction]')) {
+      link.href = routeLink('portfolio', link.dataset.direction);
       if (link.dataset.direction === role) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
@@ -204,7 +214,12 @@ function routeLink(route, role, chapter, work) {
       renderDetail(project, role, list);
       markChapter(chapter);
     }
-    if (page === 'portfolio') renderCards(list, role);
+    if (page === 'portfolio') {
+      const reset = document.querySelector('.job-reset');
+      reset.hidden = !order;
+      reset.href = routeLink('portfolio', role, null, null, '');
+      renderCards(list, role);
+    }
     document.querySelectorAll('.brand, [data-nav], .hero-actions a, .detail-toolbar .back-button, .project-actions a[href^="#/"]').forEach(link => {
       link.href = routeLink(link.getAttribute('href').slice(2).split('?')[0], role);
     });
@@ -225,9 +240,9 @@ function routeLink(route, role, chapter, work) {
     document.body.classList.toggle('fixed-page', page === 'home');
     if (chapter) {
       revealChapter(chapter);
-    } else if (page === 'portfolio' && previous?.page === 'detail' && returnCard?.role === role) {
+    } else if (page === 'portfolio' && previous?.page === 'detail' && returnCard?.role === role && returnCard.order === order) {
       restoreCard();
-    } else if (previous?.route !== route || previous?.chapter) {
+    } else if (previous?.route !== route || previous?.chapter || previous?.order !== order) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       if (previous !== undefined) target.focus({ preventScroll: true });
     }

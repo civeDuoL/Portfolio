@@ -7,12 +7,14 @@ import story from '../project-story.js';
 import credits from '../project-credits.js';
 import cards from '../project-cards.js';
 import charts from '../project-charts.js';
+import matcher from '../job-match.js';
 
 const { recommendations, relatedProjects } = ranking;
 const { buildStory } = story;
 const { projectCredits } = credits;
 const { cardContent } = cards;
 const { reportChart } = charts;
+const { jobRequirements, matchJob, prioritizeProjects } = matcher;
 const sample = `# 临时项目｜本地示例
 阶段：原型
 ## 项目简介
@@ -30,6 +32,81 @@ const sample = `# 临时项目｜本地示例
 <!-- 隐藏注释 -->
 `;
 const empty = parseReport('Other.md', '# Other\n## 项目简介\n一份简单的项目说明。');
+
+test('职位标题优先，混合语言要求去重，明确不需要的技术不计入', () => {
+  const { role, skills } = jobRequirements('产品经理\n熟悉 Python、python3、JavaScript、C＃。不要求 Java，无需 C++');
+  assert.equal(role, 'product');
+  assert.deepEqual(skills.map(s => s.label), ['Python', 'JavaScript', 'C#']);
+  assert.equal(jobRequirements('模型训练，实时跟谱').role, 'algorithm');
+  assert.equal(jobRequirements('JavaScript、音源分离').role, 'all');
+  assert.deepEqual(jobRequirements('Vue.js').skills.map(s => s.label), ['Vue']);
+  assert.deepEqual(jobRequirements('招聘信息，地点不限'), { skills: [], role: 'all' });
+});
+
+test('只匹配可核对的公开依据，排除计划、缺失能力、示例问题和第三方声明', () => {
+  const p = parseReport('test.md', `# 示例
+## 项目简介
+如何做声部分离？完成离线工具。
+## 工程实现
+使用 Python 读取文件。未接入 MySQL。计划加入 React。
+## 下一步
+训练模型。
+## 项目分工
+- **第三方技术** PyTorch`);
+  const { skills } = jobRequirements('Python、MySQL、React、模型训练、PyTorch、声部分离');
+  const { rows, missing } = matchJob(recommendations([p], 'all'), skills);
+  assert.deepEqual(rows[0].matches, [{ label: 'Python', source: '工程实现', text: '使用 Python 读取文件。' }]);
+  assert.equal(missing.length, 5);
+});
+
+test('技术栈与实测表格保留来源，具体数据库和测试类型独立匹配', () => {
+  const p = parseReport('demo.md', `# 示例
+技术栈：SQLite、Unity
+## 项目简介
+单元测试已通过。
+## 验证结果
+| 模型 | F1 |
+| --- | --- |
+| A | 92% |`);
+  const { skills } = jobRequirements('真机调试、MySQL、SQLite、F1、Unity、单元测试');
+  const { rows, missing } = matchJob([p], skills);
+  assert.deepEqual(missing.sort(), ['MySQL','真机调试'].sort());
+  assert.equal(rows[0].matches.find(m => m.label === 'SQLite').source, '技术栈');
+  assert.match(rows[0].matches.find(m => m.label === 'F1').text, /92%/);
+});
+
+test('同分保持岗位顺序，新增项目可以排在前面，无匹配时不产生定制参数', () => {
+  const first = { ...empty, id: 'first', intro: '使用 Python。' };
+  const second = { ...empty, id: 'second', intro: '使用 Python 和 Python。' };
+  const added = { ...empty, id: 'added', intro: '使用 Python 和 Unity。' };
+  const list = [empty, first, second, added];
+  const { skills } = jobRequirements('Python，Unity，Python');
+  const preview = matchJob(list, skills);
+  assert.equal(preview.order, 'added.first.second');
+  assert.deepEqual(prioritizeProjects(list, preview.order).list, preview.rows.map(r => r.project));
+  assert.equal(matchJob(list, jobRequirements('PostgreSQL').skills).order, '');
+  assert.deepEqual(matchJob(list, []).rows.map(r => r.project), list);
+  assert.equal(list[0], empty);
+});
+
+test('定制链接只识别当前视角中现存的 ID，忽略重复、失效与越界项目', () => {
+  const list = [{id:'one'}, {id:'two'}, {id:'三'}];
+  const result = prioritizeProjects(list, '三.two.deleted.two.amt.unknown');
+  assert.deepEqual(result.list.map(p => p.id), ['三', 'two', 'one']);
+  assert.equal(result.order, '三.two');
+  assert.deepEqual(prioritizeProjects(list, 'missing'), { list, order: '' });
+});
+
+test('已发布项目按岗位筛选后再匹配，示例中的关键词不充当技术成果', () => {
+  const generated = readFileSync(new URL('../projects.generated.js', import.meta.url), 'utf8');
+  const projects = JSON.parse(generated.slice(generated.indexOf('[')).trim().replace(/;$/, ''));
+  const by = (role, text) => matchJob(recommendations(projects, role), jobRequirements(text).skills);
+  assert.equal(by('development', '微信小程序、真机调试和云函数').rows[0].project.id, 'bbhf');
+  assert.equal(by('algorithm', 'Electron、微信小程序').order, '');
+  assert.equal(by('product', 'GRU、混合检索').order, '');
+  assert.equal(by('algorithm', '音源分离').rows[0].project.id, 'pocket-practice');
+  assert.equal(by('algorithm', '向量检索').rows[0].project.id, 'mir-agent');
+});
 
 test('日织混合报告只收录核实的发布条目，排除无版本标注的开发测试', () => {
   const report = `# 日织

@@ -10,12 +10,14 @@ const chrome = spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/
   { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
 const pending = new Map();
 const errors = [];
+let networkRequests = 0;
 let counter = 0, buffer = '', sessionId;
 chrome.stdio[4].setEncoding('utf8').on('data', chunk => {
   const parts = (buffer + chunk).split('\0');
   buffer = parts.pop();
   for (const message of parts) {
     const event = JSON.parse(message);
+    if (event.method === 'Network.requestWillBeSent' && /^https?:/.test(event.params.request.url)) networkRequests++;
     if (event.method === 'Runtime.exceptionThrown') errors.push(event.params.exceptionDetails.exception.description);
     if (event.id) {
       pending.get(event.id)?.(event);
@@ -159,12 +161,77 @@ async function checkShowcase(width) {
   }
   console.log('showcase passed', width);
 }
-const timer = setTimeout(() => chrome.kill(), 220000);
+async function checkJobEditor(width) {
+  const fill = (selector, value) => act(`(() => {
+    const field = document.querySelector("${selector}");
+    field.value = ${JSON.stringify(value)};
+    field.dispatchEvent(new Event("input"));
+  })()`);
+  await act('location.hash="/portfolio"');
+  const beforeEditor = networkRequests;
+  await act('document.querySelector(".job-open").click()');
+  assert.ok(await evaluate('document.querySelector("#job-editor").open'));
+  await act('document.querySelector("[data-job-sample]").click()');
+  assert.equal(await evaluate('document.querySelector(".job-rank strong").textContent'), '幸福肥拜拜');
+  await snap('job-order-' + width);
+  await act('document.querySelector(".job-rank").click()');
+  assert.ok(await evaluate('document.querySelector("#job-list blockquote").offsetHeight > 0'));
+  assert.ok(await evaluate('document.querySelector("#job-editor").scrollWidth <= document.querySelector("#job-editor").clientWidth'));
+  await snap('job-editor-' + width);
+  await fill('#job-text', '软件开发工程师，测试企业 PRIVATE123，sample@example.invalid，<b>云函数</b>，React');
+  const hash = '#/portfolio?focus=development&pick=bbhf';
+  assert.equal(await evaluate('document.querySelector("#job-link").value'), hash);
+  assert.ok(await evaluate('document.querySelector("#job-missing").textContent.includes("React")'));
+  await act('[...document.querySelectorAll("#job-skills button")].find(b => b.textContent==="云函数").click()');
+  assert.equal(await evaluate('document.querySelector("#job-link").value'), '#/portfolio?focus=development');
+  await act('[...document.querySelectorAll("#job-skills button")].find(b => b.textContent==="云函数").click()');
+  await fill('#job-site', 'https://example.org/?private=123');
+  assert.ok(await evaluate('document.querySelector("[data-job-copy]").disabled && !document.querySelector("#job-link").value'));
+  await fill('#job-site', 'https://example.org/portfolio/');
+  await act('document.querySelector("[data-job-copy]").click()');
+  assert.equal(await evaluate('window.copied'), 'https://example.org/portfolio/' + hash);
+  assert.equal(await evaluate('document.querySelector("[data-job-preview]").hash'), hash);
+  assert.equal(await evaluate('location.hash'), '#/portfolio');
+  assert.ok(await evaluate('!document.body.innerText.includes("PRIVATE123") && !document.body.innerHTML.includes("PRIVATE123")'));
+  assert.ok(await evaluate('![localStorage,sessionStorage].some(store=>JSON.stringify(store).includes("PRIVATE123"))'));
+  await act('document.querySelector("#job-role").value="algorithm";document.querySelector("#job-role").dispatchEvent(new Event("change"))');
+  assert.equal(await evaluate('document.querySelector("#job-link").value'), 'https://example.org/portfolio/#/portfolio?focus=algorithm');
+  await act('document.querySelector("[data-job-clear]").click()');
+  assert.equal(await evaluate('document.querySelector("#job-link").value'), '#/portfolio');
+  await fill('#job-text', 'PRIVATE123：其他行业的职位');
+  assert.equal(await evaluate('document.querySelector("#job-link").value'), '#/portfolio');
+  await act('document.querySelector("[data-job-close]").click()');
+  assert.ok(await evaluate('!document.querySelector("#job-text").value && !document.querySelector("#job-link").value'));
+  assert.equal(networkRequests, beforeEditor, 'editing or copying should not request any web resources');
+  await act(`location.hash="${hash}"`);
+  assert.equal(await evaluate('document.querySelector(".project-card").dataset.project'), 'bbhf');
+  await act('document.querySelector(".portfolio-main [data-copy]").click()');
+  assert.equal(await evaluate('window.copied'), hash);
+  await act('document.querySelector(".project-card").click()');
+  assert.ok(await evaluate('document.querySelector(".next-project").hash.includes("pick=bbhf")'));
+  await act('document.querySelector(".chapter-links a").click()');
+  await act('document.activeElement.querySelector("[data-copy]").click()');
+  assert.equal(await evaluate('window.copied'), await evaluate('location.hash'));
+  assert.ok(await evaluate('location.hash.includes("pick=bbhf&chapter=")'));
+  await act('document.querySelector("[data-nav=about]").click()');
+  assert.equal(await evaluate('document.querySelector(".featured-projects a").hash'), '#/project-bbhf?focus=development&pick=bbhf');
+  await act('document.querySelector("[data-nav=portfolio]").click()');
+  await act('document.querySelector(".job-reset").click()');
+  assert.equal(await evaluate('location.hash'), '#/portfolio?focus=development');
+  assert.ok(await evaluate('document.querySelector(".job-reset").hidden'));
+  await act('location.hash="/portfolio?focus=development&pick=missing.bbhf.bbhf.amt"');
+  assert.equal(await evaluate('location.hash'), hash);
+  await act('document.querySelector(".portfolio-main [data-focus=product]").click()');
+  assert.equal(await evaluate('location.hash'), '#/portfolio?focus=product');
+  console.log('job matching passed', width);
+}
+const timer = setTimeout(() => chrome.kill(), 250000);
 try {
   const { targetInfos } = await send('Target.getTargets');
   const page = targetInfos.find(t => t.type === 'page');
   sessionId = (await send('Target.attachToTarget', { targetId: page.targetId, flatten: true })).sessionId;
   await send('Runtime.enable');
+  await send('Network.enable');
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.navigate', { url: new URL('../index.html#/project-pianote?focus=algorithm&chapter=results', import.meta.url).href });
   await evaluate('document.readyState==="complete" ? true : new Promise(resolve=>window.addEventListener("load",()=>resolve(true)))');
@@ -179,6 +246,7 @@ try {
   console.log(dir, count);
   for (const width of [1440, 390, 320, 768]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 990, deviceScaleFactor: 1, mobile: false });
+    await checkJobEditor(width);
     await checkShowcase(width);
     await act('location.hash="/portfolio?focus=algorithm"');
     for (const focus of ['algorithm','product','development','all']) {
@@ -400,6 +468,18 @@ try {
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), 4);
   await act('location.hash="/portfolio?focus=unknown"');
   assert.equal(await evaluate('document.querySelector(".portfolio-main [aria-current]").dataset.focus'), 'all');
+  await act('document.querySelector(".job-open").click()');
+  await act('document.querySelector("[data-job-sample]").click()');
+  await act('document.querySelector("[data-job-copy]").click()');
+  assert.ok(await evaluate('document.querySelector("#job-feedback").textContent.includes("手动复制")'));
+  await act('document.querySelector("[data-job-close]").click()');
+  await send('Page.navigate', {url:'about:blank'});
+  await send('Page.navigate', {url:new URL('../index.html#/portfolio?focus=development&pick=bbhf.pianote', import.meta.url).href});
+  await evaluate('document.readyState==="complete" ? true : new Promise(resolve=>window.addEventListener("load",()=>resolve(true)))');
+  await act('void 0');
+  assert.deepEqual(await evaluate('[...document.querySelectorAll(".project-card")].slice(0,2).map(a=>a.dataset.project)'), ['bbhf','pianote']);
+  assert.ok(await evaluate('!document.querySelector("#job-text").value'));
+  console.log('direct application link passed');
 } finally {
   clearTimeout(timer);
   chrome.kill();

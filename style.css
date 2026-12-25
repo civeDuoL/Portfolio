@@ -828,6 +828,60 @@ dialog::backdrop { background: rgba(20, 17, 51, .46); backdrop-filter: blur(5px)
 dialog h2 { font-size: 20px; margin: 0 0 16px; }
 dialog input { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 18px; }
 dialog button { padding: 9px 24px; border: 0; border-radius: 24px; background: var(--primary-strong); color: white; cursor: pointer; font: inherit; }
+.job-open, .job-reset { color: var(--primary-strong); font: inherit; font-size: 14px; font-weight: 700; }
+.job-open { background: transparent; border: 1px dashed var(--line-strong); padding: 7px 14px; border-radius: 22px; cursor: pointer; }
+.job-open:hover { background: var(--paper-deep); }
+.job-reset:not([hidden]) { display: block; width: fit-content; margin: -8px 0 16px auto; }
+body:has(#job-editor[open]) { overflow: hidden; }
+#job-editor { width: min(960px, 96vw); max-width: 96vw; max-height: 94dvh; padding: 0; background: #fff; text-align: left; font-size: 14px; line-height: 1.55; overscroll-behavior: contain; }
+#job-editor :is(header, footer), .job-layout section { padding: 20px 26px; }
+#job-editor header, .job-line, .job-actions { display: flex; gap: 12px; align-items: center; }
+#job-editor header { justify-content: space-between; border-bottom: 1px solid var(--line); }
+#job-editor :is(h2, h3, p, ol) { margin: 0; }
+#job-editor h2 { font-size: 24px; }
+#job-editor h3 { font-size: 18px; }
+#job-editor p { font-size: 13px; color: var(--ink-soft); }
+#job-editor label { font-weight: 750; }
+#job-editor button { padding: 7px 12px; line-height: 1.5; font-weight: 650; }
+#job-editor :is(.job-line button, [data-job-close]) { padding: 5px; color: var(--primary-strong); background: none; }
+#job-editor [data-job-close] { font-size: 24px; line-height: 1; padding: 6px 10px; background: var(--paper-deep); }
+.job-line label { margin-right: auto; }
+.job-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+#job-editor :is(input, select, textarea) { border: 1px solid var(--line-strong); border-radius: 10px; color: var(--ink); background: white; font: inherit; padding: 9px 12px; width: 100%; min-width: 0; margin: 0; }
+#job-editor :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+#job-editor textarea { display: block; resize: vertical; min-height: 100px; margin: 8px 0 18px; }
+#job-editor select { margin: 6px 0 14px; }
+#job-skills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+#job-skills button { padding: 5px 11px; font-size: 13px; background: white; color: var(--ink-soft); border: 1px solid var(--line); }
+#job-skills [aria-pressed="true"] { background: var(--primary-strong); color: white; }
+#job-skills [aria-pressed="true"]::before { content: "✓ "; }
+#job-editor #job-missing:not(:empty) { margin-top: 14px; color: #914815; }
+.job-results { background: var(--paper); }
+#job-editor #job-list { margin: 12px 0; padding: 0; list-style: none; border-block: 1px solid var(--line); }
+#job-list li + li { border-top: 1px solid var(--line); }
+.job-rank { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 2px 12px; padding: 10px 0; }
+.job-rank span, .job-rank small { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.job-rank strong { overflow-wrap: anywhere; }
+.job-rank b { grid-column: 2 / -1; font-size: 13px; color: var(--primary-strong); }
+summary.job-rank { cursor: pointer; }
+summary.job-rank::after { content: "＋"; grid-area: 1 / 4; color: var(--primary-strong); }
+details[open] .job-rank::after { content: "−"; }
+#job-list blockquote { margin: 0 0 12px; padding: 10px 14px; background: white; border-left: 3px solid var(--primary); font-size: 13px; overflow-wrap: anywhere; }
+#job-editor footer { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; border-top: 1px solid var(--line); }
+.job-actions, #job-feedback { grid-column: 1 / -1; }
+.job-actions > :not(input) { flex: none; }
+.job-actions a { font-weight: 650; color: var(--primary-strong); }
+#job-editor #job-link { background: var(--paper); }
+#job-editor [aria-invalid="true"] { border-color: #ae422d; }
+#job-editor button:disabled { opacity: .5; cursor: default; }
+@media (max-width: 720px) {
+  #job-editor :is(header, footer), .job-layout section { padding: 14px 16px; }
+  #job-editor header { position: sticky; top: 0; background: #fff; z-index: 1; }
+  .job-layout, #job-editor footer { grid-template-columns: minmax(0, 1fr); }
+  .job-actions { flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  #job-editor :is(input, select, textarea) { font-size: 16px; }
+  .job-open { padding: 5px 9px; font-size: 13px; }
+}
 
 body:has(.gallery-viewer[open]) { overflow: hidden; }
 .gallery-viewer { width: min(1440px, 96vw); padding: 14px; background: var(--paper); }
