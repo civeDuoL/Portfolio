@@ -15,26 +15,25 @@ function escapeHTML(text) {
   return String(text).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-function cover(project, detail = false) {
+function detailCover(project) {
   const { id, name, subtitle } = project;
-  const art = projectArt.get(id) || {};
-  const base = detail ? 'work-image' : 'project-thumb';
   const gallery = projectGalleries.get(id);
-  if (gallery && detail) return galleryMarkup(project, gallery);
-  if (gallery?.thumbnail) {
-    return `<div class="project-thumb"><img alt="" loading="lazy" decoding="async" src="images/${gallery.folder}/${gallery.thumbnail}"></div>`;
-  }
-  if (id === 'pianote') {
-    return `<div class="${base} pianote-cover pianote-cover--${detail ? 'hero' : 'card'}" aria-hidden="true">
-      <div class="pianote-cover__copy"><strong>Pianote</strong><span>PIANO · MIDI · AUDIO</span></div>
-      <div class="pianote-keys">${'<i></i>'.repeat(7)}</div>
-    </div>`;
-  }
-  return `<div class="${base} text-project-cover cover-${escapeHTML(id)} ${detail ? 'text-project-cover--hero' : ''}" aria-hidden="true">
+  if (gallery) return galleryMarkup(project, gallery);
+  const art = projectArt.get(id) || {};
+  return `<div class="work-image text-project-cover cover-${escapeHTML(id)} text-project-cover--hero" aria-hidden="true">
     <span>${art.label || 'SELECTED PROJECT'}</span>
     <strong>${escapeHTML(art.cover || name).replace(/([a-z])([A-Z])/g, '$1<wbr>$2')}</strong>
-    ${detail ? '<small>' + escapeHTML(subtitle) + '</small>' : ''}
+    <small>${escapeHTML(subtitle)}</small>
   </div>`;
+}
+
+const projectIcons = new Set(['pianote', 'pocket-practice', 'amt', 'mir-agent', 'musicsearch', 'rizhi', 'bbhf']);
+
+function projectIcon({ id, name }) {
+  const content = projectIcons.has(id)
+    ? `<img src="images/icons/${id}.svg" width="80" height="80" alt="">`
+    : escapeHTML(Array.from(name)[0] || '·');
+  return `<span class="project-icon" aria-hidden="true">${content}</span>`;
 }
 
 function tagList(project, role, detail = false, credits = []) {
@@ -47,42 +46,28 @@ function tagList(project, role, detail = false, credits = []) {
     .map(t => '<li>' + escapeHTML(t) + '</li>').join('')}</ul>`;
 }
 
-function emphasis(project) {
-  const item = project.highlight;
+function emphasis(project, role) {
+  const { metric, result } = cardContent(project, role);
+  const item = metric || result || project.highlight;
   if (!item) return '';
-  return `<p class="detail-emphasis"><strong>${escapeHTML(item.title || '项目进展')}</strong>${escapeHTML(item.text)}</p>`;
-}
-
-function cardResult(metric, result) {
-  if (metric) return `<div class="project-card__result card-metric">
-    <strong>${escapeHTML(metric.title)}</strong>
-    <b>${escapeHTML(metric.value)}</b>
-    <span>${escapeHTML(metric.scope)}</span>
-  </div>`;
-  if (!result) return '';
-  return `<div class="project-card__result"><strong>${escapeHTML(result.title)}</strong>
-    <span>${escapeHTML(result.text)}</span></div>`;
+  const text = metric ? metric.value + '。' + metric.scope : item.text;
+  return `<p class="detail-emphasis"><strong>${escapeHTML(item.title || '项目进展')}</strong>${escapeHTML(text)}</p>`;
 }
 
 function renderCards(list, role) {
   document.querySelector('.project-grid').innerHTML = list.map(project => {
-    const { summary, short, metric, result } = cardContent(project, role);
-    const work = projectCredits(project, role).find(row => ['独立完成', '个人贡献'].includes(row.label));
-    const date = project.date || project.reportDate;
-    const stage = project.status?.replace(/^Windows 桌面预览版正在验收$/, '桌面预览版验收中')
-      .replace(/^可本机运行的功能原型$/, '本机功能原型');
+    const { description } = cardContent(project, role);
+    const subtitle = project.subtitle || project.status;
     return `<a class="project-card" data-project="${escapeHTML(project.id)}" href="${routeLink('project-' + project.id, role)}">
-      <div class="card-row">${cover(project)}</div>
-      <div class="card-row"><div class="project-card__meta">
-        ${stage ? `<span class="project-tag" title="${escapeHTML(project.status)}">${escapeHTML(stage)}</span>` : ''}
-        ${date ? `<time datetime="${escapeHTML(date)}" aria-label="内容更新于 ${escapeHTML(date)}">${escapeHTML(date)}</time>` : ''}
+      <div class="card-row"><div class="project-card__header">
+        ${projectIcon(project)}
+        <div class="project-card__identity">
+          <h3>${escapeHTML(project.name).replace(/([a-z])([A-Z])/g, '$1<wbr>$2')}</h3>
+          ${subtitle && subtitle !== description ? '<p>' + escapeHTML(subtitle) + '</p>' : ''}
+        </div>
       </div></div>
-      <div class="card-row"><h3>${escapeHTML(project.name).replace(/([a-z])([A-Z])/g, '$1<wbr>$2')}</h3></div>
-      <div class="card-row"><p class="project-card__summary"><span>${escapeHTML(summary)}</span><span>${escapeHTML(short)}</span></p></div>
-      <div class="card-row">${work ? `<p class="project-card__work"><strong>${escapeHTML(work.label)}</strong>${work.entries.slice(0, 2)
-        .map(entry => '<span>' + escapeHTML(entry.text) + '</span>').join('')}</p>` : ''}</div>
-      <div class="card-row">${cardResult(metric, result)}</div>
-      <div class="card-row">${tagList(project, role, false, work ? [work] : [])}</div>
+      <div class="card-row"><p class="project-card__summary">${escapeHTML(description)}</p></div>
+      <div class="card-row">${tagList(project, role)}</div>
     </a>`;
   }).join('');
 }
@@ -167,14 +152,14 @@ function renderDetail(project, role, list) {
   const credits = projectCredits({ ...project, sections, stack: project.stack || projectArt.get(project.id)?.stack }, role);
   container.innerHTML = `
     <section class="work-card detail-card">
-      ${cover(project, true)}
+      ${detailCover(project)}
       <div class="work-info">
         <div class="work-index">${[status && escapeHTML(status), date && `<time>${escapeHTML(date)}</time>`].filter(Boolean).join(' · ')}</div>
         <h1>${escapeHTML(project.name)}</h1>
         ${subtitle ? '<p class="project-subtitle">' + escapeHTML(subtitle) + '</p>' : ''}
         ${renderCredits(credits, route, role)}
         <p class="work-summary">${escapeHTML(project.intro)}</p>
-        ${emphasis(project)}
+        ${emphasis(project, role)}
         ${tagList(project, role, true, credits)}
         <div class="project-actions">${links.map(([label, url], i) =>
           `<a class="project-link ${i ? 'secondary' : ''}" href="${url}" ${url.startsWith('https:') ? 'target="_blank" rel="noopener noreferrer"' : ''}>${label} ↗</a>`

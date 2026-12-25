@@ -206,6 +206,15 @@ test('检索卡片只有在题组与命中定义齐全时强调对照数据', ()
   assert.equal(read(input.replace('前两组题参与过调试。', '')).metric, undefined);
 });
 
+test('图标卡片从单份报告提取副标题和简介，按岗位选择简短重点', () => {
+  const project = parseReport('Demo.md', '# Demo｜本地工具\n## 项目简介\nDemo 支持离线记录。\n## 工程实现\n使用 JavaScript 开发页面组件。');
+  const card = role => cardContent(recommendations([project], role)[0], role);
+  assert.equal(card('all').short, '本地工具');
+  assert.equal(card('all').description, '支持离线记录。');
+  assert.equal(card('development').description, '使用 JavaScript 开发页面组件。');
+  assert.equal(project.intro, 'Demo 支持离线记录。');
+});
+
 test('研究方案、新项目及没有日期和成果的简介均可生成卡片，不捏造数值', () => {
   const p = parseReport('Demo.md', '# 示例｜短简介\n阶段：实验设计\n## 项目简介\n研究检索策略。\n## 本期进展\n设计了对照实验。比较 3 种策略。');
   const card = cardContent(recommendations([p], 'all')[0], 'all');

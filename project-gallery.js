@@ -1,7 +1,7 @@
 // Only reviewed public assets belong here. Never publish files from reports automatically.
 const projectGalleries = new Map([
 	['rizhi', {
-		folder: 'rizhi/v1.4.0', note: 'Windows v1.4.0 · 测试环境示例数据', thumbnail: 'tasks.png',
+		folder: 'rizhi/v1.4.0', note: 'Windows v1.4.0 · 测试环境示例数据',
 		slides: [
 			['tasks.png', '在一天的时间线上查看任务、时长和完成状态'],
 			['voice-tasks.png', '将一句话拆成三项任务，保存前逐项确认'],
@@ -35,7 +35,7 @@ const projectGalleries = new Map([
 		]
 	}],
 	['bbhf', {
-		folder: 'bbhf', note: '微信小程序 DEMO', thumbnail: 'bbhf-01.svg',
+		folder: 'bbhf', note: '微信小程序 DEMO',
 		slides: [
 			['bbhf-02.svg', '查看今日状态、连续打卡天数和个人目标'],
 			['bbhf-03.svg', '为运动小组设置周期挑战和共同目标'],

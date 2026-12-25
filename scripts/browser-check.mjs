@@ -170,6 +170,8 @@ try {
   await evaluate('document.readyState==="complete" ? true : new Promise(resolve=>window.addEventListener("load",()=>resolve(true)))');
   await act('void 0');
   const count = await evaluate('projects.length');
+  assert.ok(await evaluate(`projectIcon({id:'unlisted',name:'示例项目'}).includes('>示</span>')`));
+  assert.ok(await evaluate(`projectIcon({id:'unlisted',name:'<test>'}).includes('&lt;')`));
   assert.equal(await evaluate('document.activeElement.dataset.chapter'), 'results');
   assert.equal(await evaluate('document.querySelector(".project-case h1").textContent'), 'Pianote');
   // Keep the real clipboard untouched while testing both success and failure.
@@ -181,9 +183,8 @@ try {
     await act('location.hash="/portfolio?focus=algorithm"');
     for (const focus of ['algorithm','product','development','all']) {
       await act(`document.querySelector('.portfolio-main [data-focus="${focus}"]').click()`);
-      await act('document.querySelector(".portfolio-main [data-copy]").click()');
-      assert.equal(await evaluate('window.copied'), await evaluate('location.hash'));
       const ids = await evaluate('Array.from(document.querySelectorAll(".project-card"), a => a.dataset.project)');
+      await evaluate('Promise.all([...document.querySelectorAll(".project-icon img")].map(img => img.decode())).then(()=>true)');
       assert.ok((await evaluate('document.querySelector(".portfolio-heading p:last-child").textContent')).startsWith(ids.length + ' 个项目'));
       const excluded = { algorithm: ['rizhi','bbhf'], product: ['amt','mir-agent'], development: ['amt','musicsearch'], all: [] };
       for (const id of excluded[focus]) assert.ok(!ids.includes(id), focus + ' should omit ' + id);
@@ -211,26 +212,27 @@ try {
               const rect = el.getBoundingClientRect();
               if (!rect.height) continue;
               if (rect.top < bottom - 1 || rect.bottom > bounds.bottom + 1) fail('overlap ' + el.className);
-              // The piano cover deliberately crops a decorative circle at its outer edge.
-              if (el.matches('.pianote-cover')) {
-                const copy = el.querySelector('.pianote-cover__copy').getBoundingClientRect();
-                const keys = el.querySelector('.pianote-keys').getBoundingClientRect();
-                if (copy.right > rect.right + 1 || copy.bottom > keys.top + 1)
-                  fail('cover text ' + [copy.right - rect.right, copy.bottom - keys.top, rect.width, rect.height]);
-              } else if (el.scrollWidth > el.clientWidth + 1) fail('overflow ' + el.className);
+              if (el.scrollWidth > el.clientWidth + 1) fail('overflow ' + el.className);
               bottom = rect.bottom;
               const key = bounds.top + '/' + (el.classList[0] || el.tagName);
               if (aligned.has(key) && Math.abs(rect.top - aligned.get(key)) > 1) fail('alignment ' + key);
               aligned.set(key, rect.top);
             }
-            const metric = card.querySelector('.card-metric');
-            if (metric?.offsetHeight && !metric.querySelector('span')?.offsetHeight) fail('missing measurement scope');
             const project = projects.find(p => p.id === card.dataset.project);
             const size = card.querySelector('.card-row').clientWidth;
-            const time = card.querySelector('time');
-            if ((time?.dateTime || '') !== (project.date || project.reportDate || '')) fail('date');
-            if (size > 210 && time && !time.offsetHeight) fail('hidden date');
-            if (size >= 110 && project.status && !card.querySelector('.project-tag')?.offsetHeight) fail('missing stage');
+            if (${n} === 2 && size < 110) fail('default grid hides introduction');
+            const icon = card.querySelector('.project-icon');
+            const image = icon.querySelector('img');
+            const iconBox = icon.getBoundingClientRect();
+            const identity = card.querySelector('.project-card__identity');
+            if (!iconBox.width || Math.abs(iconBox.width - iconBox.height) > 1 || !parseFloat(getComputedStyle(icon).borderRadius)) fail('icon shape');
+            if (image ? !image.naturalWidth : !icon.textContent.trim()) fail('missing icon');
+            if (size >= 110 && identity.getBoundingClientRect().left < iconBox.right) fail('icon alignment');
+            if (size >= 110) {
+              if (!card.querySelector('.project-card__summary').offsetHeight) fail('hidden summary');
+              if (project.subtitle && !identity.querySelector('p')?.offsetHeight) fail('hidden subtitle');
+              if (card.querySelector('li') && !card.querySelector('li').offsetHeight) fail('hidden tags');
+            }
             const title = card.querySelector('h3');
             if (project.id === 'pocket-practice' && title.offsetHeight > 2 * parseFloat(getComputedStyle(title).lineHeight) + 1)
               fail('broken project name');
@@ -239,6 +241,8 @@ try {
         })()`);
         assert.deepEqual(issues, [], [width, focus, n, ...issues].join(' '));
       }
+      await act('document.querySelector(".portfolio-main [data-copy]").click()');
+      assert.equal(await evaluate('window.copied'), await evaluate('location.hash'));
       await act('document.querySelector(".project-card").click()');
       assert.equal(await evaluate('document.querySelector(".detail-main [aria-current]").dataset.focus'), focus);
       assert.equal(await evaluate('document.querySelector(".next-project").hash.split("?")[0]'), '#/project-' + ids[1]);

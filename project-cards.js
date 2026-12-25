@@ -66,7 +66,10 @@ function cardContent(project, role) {
       text: item.text
     };
   }
-  return { summary, short: project.subtitle || summary, metric, result };
+  // Use a short, self-contained role highlight when one is available.
+  const excerpt = role !== 'all' && result && result.text.length <= 60 ? result.text : summary;
+  const description = excerpt.startsWith(project.name + ' ') ? excerpt.slice(project.name.length + 1) : excerpt;
+  return { summary, short: project.subtitle || summary, description, metric, result };
 }
 
 if (typeof module !== 'undefined') module.exports = { cardContent };

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96">
+  <defs>
+    <linearGradient id="sky" x2=".15" y2="1">
+      <stop stop-color="#67ceff"/><stop offset=".64" stop-color="#fdf5d3"/><stop offset="1" stop-color="#ffbd59"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffeb6e"/><stop offset="1" stop-color="#ff9024"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="96" height="96" rx="22"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="url(#sky)" d="M0 0h96v96H0z"/>
+    <circle cx="48" cy="45" r="24" fill="url(#sun)" stroke="#fff9d2" stroke-width="3"/>
+    <path d="M48 9v5M23 19l4 4m42 0 4-4M13 40l5 1m60 0 5-1" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M-4 44Q22 35 52 62T104 65v34H-4" fill="#ffad39"/>
+    <path d="M-4 68C33 91 54 30 102 47v53H-4" fill="#2399de"/>
+    <path d="M-4 54c41-11 72 49 108 10" fill="none" stroke="#fff4c9" stroke-width="8"/>
+    <path d="M-3 79c42 17 62-39 104-19" fill="none" stroke="#75e7ea" stroke-width="9"/>
+    <path d="M7 92c41 5 66-37 95-18" fill="none" stroke="#116acb" stroke-width="8"/>
+  </g>
+</svg>
