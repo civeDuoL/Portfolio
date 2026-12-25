@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planUpdates, parseReport, rankingChanges } from './projects.mjs';
+import { planUpdates, parseReport, publicationReport, rankingChanges } from './projects.mjs';
+import { auditProjects } from './quality.mjs';
+import { probeLinks, siteReferences, validAsset } from './site-check.mjs';
 import ranking from '../perspectives.js';
 import story from '../project-story.js';
 import credits from '../project-credits.js';
@@ -32,6 +34,102 @@ const sample = `# 临时项目｜本地示例
 <!-- 隐藏注释 -->
 `;
 const empty = parseReport('Other.md', '# Other\n## 项目简介\n一份简单的项目说明。');
+
+const today = '2026-12-25';
+const example = { ...empty, date: today, credits: [{ label: '个人贡献', text: '设计界面' }] };
+const results = (...items) => ({ ...example, sections: [{ kind: 'results', title: '验证结果', items }] });
+const findings = (p, previous = []) => auditProjects([p], previous, today).map(i => i.code);
+
+test('联系方式、内部标记和凭据不会进入公开项目或检查报告', () => {
+  for (const value of ['name@example.invalid', '138 0000 0000', '仅供内部', 'api_key=example', 'Bearer ABC123456']) {
+    assert.throws(() => parseReport('Demo.md', sample + '\n## 软件开发\n' + value), /敏感信息/);
+    assert.doesNotThrow(() => parseReport('Demo.md', sample + value));
+  }
+  const plan = planUpdates([], ['name@example.invalid_2026-12-25_有更新.md'], () => sample);
+  const report = publicationReport({ plan, published: [], today, site: siteReferences([], '') });
+  assert.equal(report.blocked, 1);
+  assert.doesNotMatch(report.markdown, /name|example.invalid/);
+});
+
+test('日期与项目身份检查区分阻止和提醒，时效按内容日期计算', () => {
+  assert.deepEqual(findings(example), []);
+  assert.ok(findings(empty).includes('date.unknown'));
+  assert.deepEqual(findings({ ...example, date: '2026-02-29' }), ['date.invalid']);
+  assert.deepEqual(findings({ ...example, reportDate: '2026-12-26' }), ['date.invalid']);
+  assert.deepEqual(findings({ ...example, reportDate: '2026-12-24' }), ['date.order']);
+  const old = { ...example, date: '2026-10-25', reportDate: today };
+  assert.equal(auditProjects([old], [], today)[0].level, '复核');
+  assert.deepEqual(findings({ ...old, date: '2026-10-26' }), []);
+  assert.ok(auditProjects([example, { ...example, id: 'new' }], [], today).some(i => i.code === 'identity'));
+});
+
+test('仅计划不能充当结果，实测与限制并列只提醒，下一步不算成果', () => {
+  assert.deepEqual(findings(results({ text: '计划训练第二组模型。' })), ['result.plan']);
+  assert.deepEqual(findings(results({ text: '实测 10 次，尚未验证长音频。' })), ['result.boundary']);
+  assert.deepEqual(findings({ ...example, sections: [{ kind: 'limits', items: [{ text: '计划训练模型。' }] }] }), []);
+  assert.ok(findings({ ...example, status: '已发布', intro: '尚未发布' }).includes('fact.release'));
+});
+
+test('分工冲突、归属变化与缺失分开记录', () => {
+  assert.ok(findings(empty).includes('credit.missing'));
+  const p = { ...example, credits: [...example.credits, { label: '第三方技术', text: '设计界面' }] };
+  assert.deepEqual(findings(p, [example]), ['credit.conflict', 'credit.changed']);
+  assert.deepEqual(findings({ ...example, credits: [{ label: '个人贡献', text: '计划开发模型' }] }), ['credit.pending']);
+});
+
+test('起音 F1 对照校验实验条件、范围和正文百分点变化', () => {
+  const table = [['模型', '原录音起音 F1', '强混响起音 F1'], ['A0', '90%', '70%'], ['A1', '89%', '72%']];
+  const text = '验证集上固定阈值，容差 50 毫秒。强混响条件下的起音 F1 提高了 2 个百分点，原录音上下降了 1 个百分点。';
+  assert.deepEqual(findings(results({ table }, { text })), []);
+  assert.ok(findings(results({ table })).includes('metric.conditions'));
+  table[2][2] = '102%';
+  const codes = findings(results({ table }, { text }));
+  assert.ok(codes.includes('fact.delta') && codes.includes('metric.range'));
+});
+
+test('检索分母、包体缩减和同名指标数值不一致可定位，非标准图表保留原表', () => {
+  const table = [['题组', '关键词检索', '混合检索'], ['甲', '1/2', '1/3'], ['乙', '3/2', '1/2']];
+  const codes = findings(results({ table }, { text: '前三篇命中' }));
+  assert.ok(codes.includes('metric.denominator') && codes.includes('metric.count'));
+  assert.ok(findings(results({ table: [['改进项', '验证结果', '测量范围'],
+    ['包体', '从 100 MiB 缩至 60 MiB，减少 30%', '同一平台']] })).includes('fact.size'));
+  assert.deepEqual(findings(results({ table: [['指标', '耗时'], ['编译', '4 秒'], ['编译', '6 秒']] })), ['fact.duplicate']);
+  const custom = results({ table: [['改进项', '验证结果', '测量范围'], ['占用', '节省 8 MB', '运行中']] });
+  assert.deepEqual(auditProjects([custom], [], today).map(i => i.level), ['复核']);
+});
+
+test('错链、危险路径、图注与版本检查不依赖浏览器', () => {
+  const gallery = { folder: 'sample', note: 'v1.0', slides: [['one.png', '']] };
+  const site = siteReferences([{ ...example, status: 'v2.0' }],
+    '<a href="#/project-missing"></a><img src="../outside"><a href="https://example.invalid/?token=hidden"></a>',
+    { projectArt: new Map(), projectIcons: new Set() }, { projectGalleries: new Map([[example.id, gallery]]) });
+  for (const code of ['image.fallback', 'image.caption', 'image.version', 'link.invalid', 'route.invalid']) {
+    assert.ok(site.issues.some(i => i.code === code));
+  }
+  assert.equal(site.links.length, 0);
+  assert.ok(!site.assets.has('../outside'));
+  assert.equal(validAsset('one.png', Buffer.from('missing')), false);
+  assert.equal(validAsset('one.svg', Buffer.from('<svg onload="run()"></svg>')), false);
+  assert.equal(validAsset('one.svg', Buffer.from('<svg></svg>')), true);
+});
+
+test('外链失败与跳转只提示，报告不记录网址或网络错误详情', async () => {
+  const links = [200, 301, 404, 0].map(status => ({ id: 'site', label: '项目源码', url: 'https://example.invalid/' + status }));
+  const probes = await probeLinks(links, async (url, options) => {
+    assert.equal(options.method, 'HEAD');
+    assert.equal(options.redirect, 'manual');
+    const status = Number(url.split('/').at(-1));
+    if (!status) throw new Error('private diagnostic');
+    return { status };
+  });
+  assert.deepEqual(probes.map(p => p.ok), [true, false, false, false]);
+  const input = { today, probes, published: [], plan: planUpdates([], [], () => ''), site: siteReferences([], '') };
+  const report = publicationReport(input);
+  assert.equal(report.blocked, 0);
+  assert.match(report.markdown, /复核 3 项/);
+  assert.doesNotMatch(report.markdown, /example.invalid|private diagnostic/);
+  assert.equal(publicationReport({ ...input, diverged: true }).blocked, 1);
+});
 
 test('职位标题优先，混合语言要求去重，明确不需要的技术不计入', () => {
   const { role, skills } = jobRequirements('产品经理\n熟悉 Python、python3、JavaScript、C＃。不要求 Java，无需 C++');

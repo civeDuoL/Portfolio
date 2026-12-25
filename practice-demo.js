@@ -1,5 +1,6 @@
 // The three exported tracks and the screen recording share the same eight bars.
 const demoBarSeconds = 4 * 60 / 104;
+if (typeof module !== 'undefined') module.exports = { practiceDemo };
 function practiceDemo() {
   return `<figure class="practice-demo" data-practice>
     <video muted playsinline preload="none" width="998" height="658" poster="media/midnight/score.webp"

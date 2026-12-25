@@ -138,4 +138,5 @@ function initGallery(gallery) {
 	showSlide(0);
 }
 
-document.querySelectorAll('[data-project-gallery]').forEach(initGallery);
+if (typeof module !== 'undefined') module.exports = { projectGalleries };
+if (typeof document !== 'undefined') document.querySelectorAll('[data-project-gallery]').forEach(initGallery);

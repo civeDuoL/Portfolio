@@ -1,9 +1,11 @@
-import { readdirSync, readFileSync, writeFileSync, existsSync, renameSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync, existsSync, renameSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import ranking from '../perspectives.js';
+import { auditProjects, sensitive, validDay } from './quality.mjs';
+import { auditSite, probeLinks } from './site-check.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, 'projects.generated.js');
@@ -134,8 +136,8 @@ export function parseReport(file, raw) {
   }
   if (!project.intro) throw new Error(file + ' 缺少公开的「项目简介」章节');
   if (id === 'rizhi') releasedRizhi(project);
-  if (/[a-z]:[\\/]|\/(?:home|Users)\/|\.md\b|\.git\b|(?:密钥|密码|token)\s*[:=：]|[a-f0-9]{40,}/i.test(JSON.stringify(project))) {
-    throw new Error(file + ' 公开章节可能有内部路径或敏感信息，请检查');
+  if (sensitive(project)) {
+    throw new Error('公开章节可能有内部路径或敏感信息，请检查');
   }
   return project;
 }
@@ -154,13 +156,16 @@ export function planUpdates(published, files, read, { content = false } = {}) {
     if (/^[._]/.test(file)) continue;
     const match = file.match(/^(.+)_(\d{4}-\d{2}-\d{2})_有更新\.md$/);
     if (content ? !file.endsWith('.md') : !match) continue;
+    if (sensitive(file.slice(0, -3))) {
+      conflicts.push('报告文件名可能包含敏感信息');
+      continue;
+    }
     const id = projectId(file);
     const old = projects.get(id);
     const day = match?.[2];
     if (!content) {
-      const parsed = Date.parse(day);
-      if (!Number.isFinite(parsed) || new Date(parsed).toISOString().slice(0, 10) !== day) {
-        conflicts.push(file + ' 文件日期无效');
+      if (!validDay(day)) {
+        conflicts.push(id + ' 文件日期无效');
         continue;
       }
       // The original seven-project snapshot predates reportDate. Its date was the report day.
@@ -192,7 +197,8 @@ export function planUpdates(published, files, read, { content = false } = {}) {
       projects.set(id, next);
       changed.push(next.name);
     } catch (error) {
-      conflicts.push(file + ' ' + error.message);
+      const reason = error.code ? '无法读取报告' : error.message.replace(file + ' ', '');
+      conflicts.push(id + ' ' + reason);
     }
   }
   return { projects: [...projects.values()], changed, conflicts };
@@ -209,10 +215,41 @@ export function rankingChanges(previous, updated) {
   return changes;
 }
 
-function build() {
+export function publicationReport({ today, plan, published, site, probes, diverged }) {
+  const issues = [
+    ...plan.conflicts.map(message => ({ level: '阻止', id: 'report', code: 'input.conflict', message })),
+    ...auditProjects(plan.projects, published, today), ...site.issues
+  ];
+  if (diverged) issues.push({ level: '阻止', id: 'site', code: 'draft.diverged',
+    message: '存在不同的本地草稿，请与已发布数据核对' });
+  for (const { id, label, status, ok } of probes || []) {
+    if (!ok) issues.push({ level: '复核', id, code: 'link.http', message: label + ' 请求返回 ' + status + '，请人工确认' });
+  }
+  const blocked = issues.filter(i => i.level === '阻止').length;
+  const safe = value => sensitive(value) ? '敏感字段已隐藏' : value.replace(/[\r\n]+/g, ' ');
+  const changes = rankingChanges(published, plan.projects);
+  const lines = [
+    '# 作品集发布检查 · ' + today, '',
+    (blocked ? '暂停生成，保留原数据。' : '自动检查通过。') + ' 阻止 ' + blocked + ' 项，复核 ' + (issues.length - blocked) + ' 项。',
+    '', '## 公开内容预览', '',
+    '- 检查 ' + plan.projects.length + ' 个项目、' + site.views + ' 种项目视角组合、' + site.images + ' 张截图和 ' + site.assets + ' 个站内文件。',
+    plan.changed.length ? '- 候选更新为 ' + plan.changed.map(safe).join('、') : '- 没有待发布的公开变化。',
+    ...(changes.length ? changes.map(c => '- ' + safe(c)) : ['- 各视角前三名保持不变。']),
+    '', '## 检查结果', '',
+    ...issues.map(i => '- ' + i.level + ' · ' + safe(i.id) + ' · ' + i.code + ' · ' + safe(i.message)),
+    ...(issues.length ? [] : ['未发现异常。']),
+    '', '## 外部链接', '',
+    ...(probes ? probes.map(p => '- ' + safe(p.id) + ' · ' + safe(p.label) + ' · ' + p.status)
+      : ['已检查 ' + site.links.length + ' 个外链的格式。可用 --links 检查网络响应。']),
+    '', '规则检查无法确认实验真实性、图片中的个人信息或外链页面内容。发布前请核对复核项。', ''
+  ];
+  return { blocked, markdown: lines.join('\n') };
+}
+
+async function build() {
   const flags = process.argv.slice(2);
-  if (flags.some(flag => !['--check', '--content'].includes(flag))) {
-    throw new Error('用法：node scripts/projects.mjs [--check] [--content]');
+  if (flags.some(flag => !['--check', '--content', '--report', '--links'].includes(flag))) {
+    throw new Error('用法：node scripts/projects.mjs [--check] [--content] [--report] [--links]');
   }
   const content = flags.includes('--content');
   const folder = join(root, content ? 'content' : 'updates');
@@ -223,29 +260,32 @@ function build() {
     { cwd: root, encoding: 'utf8', windowsHide: true }).replace(/\r/g, '');
   const published = JSON.parse(previous.slice(previous.indexOf('[')).trim().replace(/;$/, ''));
   const plan = planUpdates(published, files, file => readFileSync(join(folder, file), 'utf8'), { content });
-  if (plan.conflicts.length) {
-    for (const conflict of plan.conflicts) console.error('保留原内容：' + conflict);
-    if (plan.changed.length) console.log('其他可更新项目：' + plan.changed.join('、'));
+  const prefix = '// 由 node scripts/projects.mjs 生成，请修改项目文档。\nconst projects = ';
+  const result = prefix + JSON.stringify(plan.projects, null, 2) + ';\n';
+  const localData = () => readFileSync(output, 'utf8').replace(/\r/g, '');
+  const site = auditSite(root, plan.projects);
+  const probes = flags.includes('--links') ? await probeLinks(site.links) : null;
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const local = localData();
+  const { blocked, markdown } = publicationReport({ today, plan, published, site, probes,
+    diverged: local !== previous && local !== result });
+  console.log(markdown);
+  if (flags.includes('--report')) {
+    mkdirSync(join(root, 'reports'), { recursive: true });
+    writeFileSync(join(root, 'reports', 'publication-check.md'), markdown);
+  }
+  if (blocked) {
     process.exitCode = 1;
     return;
   }
-  if (!plan.changed.length) {
-    console.log('没有待发布的公开变化，未写入文件。');
-    return;
-  }
-  console.log('待更新：' + plan.changed.join('、'));
-  const changes = rankingChanges(published, plan.projects);
-  console.log(changes.join('\n') || '各视角前三名保持不变。');
-  if (flags.includes('--check')) return;
-  const prefix = '// 由 node scripts/projects.mjs 生成，请修改项目文档。\nconst projects = ';
-  const result = prefix + JSON.stringify(plan.projects, null, 2) + ';\n';
-  const local = readFileSync(output, 'utf8').replace(/\r/g, '');
+  if (flags.includes('--check') || !plan.changed.length) return;
   if (local === result) return console.log('已生成相同草稿，请核对发布状态。');
-  if (local !== previous) throw new Error('存在未发布的本地改动，请先核对，未覆盖网站数据。');
+  if (localData() !== previous) throw new Error('检查期间本地数据已变化，未覆盖网站数据。');
   const temp = output + '.' + process.pid + '.tmp';
   writeFileSync(temp, result, { flag: 'wx' });
   renameSync(temp, output);
   console.log('已更新网站数据，共 ' + plan.projects.length + ' 个项目。');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) build();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await build();

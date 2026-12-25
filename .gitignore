@@ -1,2 +1,6 @@
 /updates/
+/.vs/
+/.env
+/.env.*
 /.wrangler/
+/reports/publication-check.md

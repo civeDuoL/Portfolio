@@ -28,6 +28,7 @@ function detailCover(project) {
 }
 
 const projectIcons = new Set(['pianote', 'pocket-practice', 'amt', 'mir-agent', 'musicsearch', 'rizhi', 'bbhf']);
+if (typeof module !== 'undefined') module.exports = { projectArt, projectIcons };
 
 function projectIcon({ id, name }) {
   const content = projectIcons.has(id)
