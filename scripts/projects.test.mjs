@@ -6,11 +6,13 @@ import ranking from '../perspectives.js';
 import story from '../project-story.js';
 import credits from '../project-credits.js';
 import cards from '../project-cards.js';
+import charts from '../project-charts.js';
 
 const { recommendations } = ranking;
 const { buildStory } = story;
 const { projectCredits } = credits;
 const { cardContent } = cards;
+const { reportChart } = charts;
 const sample = `# 临时项目｜本地示例
 阶段：原型
 ## 项目简介
@@ -157,6 +159,52 @@ test('研究方案、新项目及没有日期和成果的简介均可生成卡�
   assert.equal(minimal.short, empty.intro);
   assert.equal(minimal.result, undefined);
   assert.equal(minimal.metric, undefined);
+});
+
+test('起音图表按原表更新，正负变化用百分点，原始精度和表格不变', () => {
+  const table = [['模型', '原录音起音 F1', '强混响起音 F1'], ['旧', '50.00%', '12.08%'], ['新', '49.88%', '15.6%']];
+  const copy = structuredClone(table);
+  const { groups } = reportChart(table);
+  assert.deepEqual(groups.map(g => g.change), ['-0.12 个百分点', '+3.52 个百分点']);
+  assert.deepEqual(groups[0].bars[0], { label: '旧', text: '50.00%', width: 50 });
+  assert.deepEqual(table, copy);
+  table[2][1] = '50%';
+  assert.equal(reportChart(table).groups[0].change, '持平');
+  table[2][1] = '105%';
+  assert.equal(reportChart(table), undefined);
+});
+
+test('检索图按每组分母绘制，零命中保留，不比较不同题量和异常比例', () => {
+  const table = [['题组', '关键词检索', '混合检索'], ['甲', '0/5', '2/5'], ['乙', '6/8', '4/8']];
+  const { groups } = reportChart(table);
+  assert.deepEqual(groups.flatMap(g => g.bars.map(bar => bar.width)), [0, 40, 75, 50]);
+  assert.equal(groups[1].change, '少命中 2 题');
+  for (const bad of ['3/6', '8/5', '0/0', '']) {
+    table[1][2] = bad;
+    assert.equal(reportChart(table), undefined);
+  }
+});
+
+test('不同单位分开比较，保留区间、约数、零值和原测试条件', () => {
+  const table = [['改进项', '验证结果', '测量范围'],
+    ['延迟', '中位延迟从约 90–100 毫秒降至约 60 毫秒', '仅分析进程'],
+    ['误触发', '从 10–11 次降至 0 次', '合成样本'],
+    ['体积', '从 1,200 MiB 缩至 600 MiB，减少 50%', '仅预览包']];
+  const { groups } = reportChart(table);
+  assert.equal(groups[0].bars[0].solid, 90);
+  assert.equal(groups[0].bars[1].text, '约 60 毫秒');
+  assert.deepEqual(groups.map(g => g.bars[1].width), [60, 0, 50]);
+  assert.deepEqual(groups.map(g => g.scope), table.slice(1).map(row => row[2]));
+  table[1][1] = '从 100 毫秒降至 60 次';
+  assert.equal(reportChart(table), undefined);
+});
+
+test('未识别的表格、缺失的测量范围和错误区间只保留原始数据表', () => {
+  assert.equal(reportChart([['指标','方案 A','方案 B'],['得分','1','2']]), undefined);
+  const header = ['改进项', '验证结果', '测量范围'];
+  assert.equal(reportChart([header, ['延迟','从 90 毫秒降至 60 毫秒','']]), undefined);
+  assert.equal(reportChart([header, ['干扰','从 3–1 次降至 0 次','测试']]), undefined);
+  assert.equal(reportChart([header, ['干扰','从 0 次降至 0 次','测试']]), undefined);
 });
 
 test('既有链接保持兼容，生成文件不包含内部资料', () => {

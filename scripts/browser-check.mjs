@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 
 const dir = mkdtempSync(join(tmpdir(), 'portfolio-check-'));
 const chrome = spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  ['--headless', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-pipe', 'about:blank'],
+  ['--headless', '--mute-audio', '--disable-gpu', '--no-first-run', '--user-data-dir=' + dir, '--remote-debugging-pipe', 'about:blank'],
   { stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'], windowsHide: true });
 const pending = new Map();
 const errors = [];
@@ -31,8 +31,8 @@ async function send(method, params = {}) {
   if (error) throw Error(error.message);
   return result;
 }
-async function evaluate(expression) {
-  const res = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+async function evaluate(expression, userGesture = false) {
+  const res = await send('Runtime.evaluate', { expression, userGesture, returnByValue: true, awaitPromise: true });
   if (res.exceptionDetails) throw Error(res.exceptionDetails.exception.description);
   return res.result.value;
 }
@@ -73,7 +73,81 @@ async function checkCredits() {
   }
   return count;
 }
-const timer = setTimeout(() => chrome.kill(), 140000);
+async function checkShowcase(width) {
+  for (const id of ['pianote', 'amt', 'mir-agent']) {
+    await act(`location.hash="/project-${id}?focus=algorithm&chapter=results"`);
+    const root = 'document.querySelector("[data-comparison]")';
+    assert.ok(await evaluate(root + '.querySelector(".comparison-plot").offsetWidth > 0'), id);
+    await act(root + '.scrollIntoView({block:"center",behavior:"instant"})');
+    assert.ok(await evaluate('document.body.scrollWidth <= document.documentElement.clientWidth'));
+    await snap('plot-' + id + width);
+    await act(root + '.querySelector("button:last-child").click()');
+    assert.ok(await evaluate(root + '.querySelector("table").offsetWidth > 0'));
+    assert.equal(await evaluate(root + '.querySelector(".comparison-plot").offsetWidth'), 0);
+    await act(root + '.querySelector("button:first-child").click()');
+    assert.equal(await evaluate(root + '.querySelector("table").offsetWidth'), 0);
+  }
+  await act('location.hash="/project-pocket-practice?focus=product"');
+  await act('document.querySelector(".project-actions a").click()');
+  await act('document.querySelector("[data-practice]").scrollIntoView({block:"center",behavior:"instant"})');
+  const demo = await evaluate(`(async () => {
+    const root = document.querySelector('[data-practice]');
+    const audio = root.querySelector('audio'), video = root.querySelector('video');
+    const waitFor = async condition => {
+      for (let i = 0; i < 100; i++) {
+        if (condition()) return;
+        await new Promise(resolve => setTimeout(resolve, 40));
+      }
+      throw Error(JSON.stringify({src:audio.currentSrc, pos:audio.currentTime, video:video.currentTime,
+        paused:audio.paused, error:audio.error?.message || video.error?.message}));
+    };
+    const idle = audio.paused && video.paused;
+    root.querySelector('.demo-bars button:nth-child(2)').click();
+    await waitFor(() => audio.readyState >= 2 && audio.paused && audio.currentTime > 2.29 &&
+      Math.abs(audio.currentTime - video.currentTime) < 0.25);
+    await audio.play();
+    await waitFor(() => video.currentTime > 0 && !video.paused);
+    const speed = root.querySelector('select');
+    speed.value = '0.75';
+    speed.dispatchEvent(new Event('change'));
+    audio.currentTime = 3;
+    await waitFor(() => !audio.seeking && Math.abs(audio.currentTime - video.currentTime) < 0.25);
+    for (const name of ['target','backing','mix']) {
+      const before = audio.currentTime;
+      root.querySelector('[data-track=' + name + ']').click();
+      await waitFor(() => audio.currentSrc.endsWith(name + '.wav') && audio.readyState >= 2 &&
+        !audio.paused && audio.currentTime >= before - 0.05 && audio.playbackRate === 0.75);
+    }
+    audio.currentTime = 4.35;
+    await waitFor(() => !audio.seeking);
+    root.querySelector('[data-loop]').click();
+    await waitFor(() => audio.currentTime > 2.29 && audio.currentTime < 2.7);
+    root.querySelector('.demo-bars button:nth-child(5)').click();
+    await waitFor(() => root.querySelector('.demo-bars [aria-current]').textContent === '5' &&
+      root.querySelector('[data-loop]').getAttribute('aria-pressed') === 'true' &&
+      audio.currentTime > 9 && !audio.paused && Math.abs(audio.currentTime - video.currentTime) < 0.25);
+    return idle && video.videoWidth > 0 && audio.duration > 18 && video.playbackRate === 0.75;
+  })()`, true);
+  assert.ok(demo);
+  await snap('practice' + width);
+  await act('location.hash="/portfolio"');
+  assert.ok(await evaluate('Array.from(document.querySelectorAll("[data-practice] :is(audio,video)")).every(m=>m.paused)'));
+  for (const id of ['rizhi','bbhf']) {
+    await act(`location.hash="/project-${id}"`);
+    await act('document.querySelector(".project-gallery__arrow--next").click();document.querySelector(".gallery-expand").click()');
+    assert.ok(await evaluate('document.querySelector(".gallery-viewer").open'));
+    await evaluate('document.querySelector(".gallery-viewer img").decode().then(()=>true)');
+    await snap('viewer-' + id + width);
+    await send('Input.dispatchKeyEvent', {type:'keyDown',key:'ArrowRight',code:'ArrowRight'});
+    assert.equal(await evaluate('document.querySelectorAll(".project-gallery__dot")[2].getAttribute("aria-current")'), 'true');
+    await act('document.querySelector("[data-zoom]").click()');
+    assert.ok(await evaluate('document.querySelector(".gallery-viewer img").classList.contains("natural")'));
+    await act('document.querySelector(".gallery-viewer [data-close]").click()');
+    assert.ok(await evaluate('!document.querySelector(".gallery-viewer").open'));
+  }
+  console.log('showcase passed', width);
+}
+const timer = setTimeout(() => chrome.kill(), 160000);
 try {
   const { targetInfos } = await send('Target.getTargets');
   const page = targetInfos.find(t => t.type === 'page');
@@ -91,6 +165,7 @@ try {
   console.log(dir, count);
   for (const width of [1440, 390, 320, 768]) {
     await send('Emulation.setDeviceMetricsOverride', { width, height: 990, deviceScaleFactor: 1, mobile: false });
+    await checkShowcase(width);
     await act('location.hash="/portfolio?focus=algorithm"');
     for (const focus of ['algorithm','product','development','all']) {
       await act(`document.querySelector('.portfolio-main [data-focus="${focus}"]').click()`);

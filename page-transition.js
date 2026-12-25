@@ -177,6 +177,8 @@ function routeLink(route, role, chapter, work) {
       }
       return;
     }
+    document.querySelectorAll('[data-practice] audio, [data-practice] video').forEach(media => media.pause());
+    document.querySelector('.gallery-viewer[open]')?.close();
     const target = views.get(page);
     for (const view of views.values()) {
       view.hidden = view !== target;

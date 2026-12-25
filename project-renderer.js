@@ -97,7 +97,11 @@ function reportTable(table, title) {
 }
 
 function renderEntry(item, heading) {
-  if (item.table) return reportTable(item.table, heading);
+  if (item.table) {
+    const table = reportTable(item.table, heading);
+    const chart = reportChart(item.table);
+    return chart ? renderComparison(chart, table) : table;
+  }
   const label = item.label || item.title;
   const title = label ? '<h3>' + escapeHTML(label) + '</h3>' : '';
   const tone = item.tone ? ' story-' + item.tone : '';
@@ -115,6 +119,7 @@ function renderSection(section, index, project, role) {
     <div class="case-section-header"><div><p class="case-kicker"><a href="${routeLink('project-' + project.id, role)}" aria-label="返回${escapeHTML(project.name)}项目概览">${escapeHTML(project.name)} ↑</a> · ${String(index + 1).padStart(2, '0')} / ${escapeHTML(section.label)}</p>
     <h2 id="heading-${chapter}">${escapeHTML(heading)}</h2></div>
     <button type="button" class="copy-link" data-copy="${chapter}" aria-label="复制「${escapeHTML(heading)}」章节链接">复制章节链接</button></div>
+    ${project.id === 'pocket-practice' && chapter === 'progress' ? practiceDemo() : ''}
     <div class="report-body${numbered ? ' story-steps' : ''}">${body}</div>
   </section>`;
 }
@@ -130,11 +135,14 @@ function renderCredits(rows, route, role) {
 
 function renderDetail(project, role, list) {
   const container = document.querySelector('.project-case');
-  const links = projectArt.get(project.id)?.links || [];
+  const links = [...(projectArt.get(project.id)?.links || [])];
   const { status, date } = project;
   const { question, sections } = buildStory(project, role);
   const subtitle = question || project.subtitle;
   const route = 'project-' + project.id;
+  if (project.id === 'pocket-practice' && sections.some(s => s.chapter === 'progress')) {
+    links.push(['试听跟练示例', routeLink(route, role, 'progress')]);
+  }
   const credits = projectCredits({ ...project, sections, stack: project.stack || projectArt.get(project.id)?.stack }, role);
   const next = list[(list.indexOf(project) + 1) % list.length];
   container.innerHTML = `
@@ -162,4 +170,6 @@ function renderDetail(project, role, list) {
       ${next === project ? '' : `<a class="next-project" href="${routeLink('project-' + next.id, role)}"><small>下一个项目</small>${escapeHTML(next.name)} →</a>`}
     </nav>`;
   container.querySelectorAll('[data-project-gallery]').forEach(initGallery);
+  container.querySelectorAll('[data-comparison]').forEach(initComparison);
+  container.querySelectorAll('[data-practice]').forEach(initPracticeDemo);
 }
