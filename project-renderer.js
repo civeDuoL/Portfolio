@@ -37,10 +37,13 @@ function cover(project, detail = false) {
   </div>`;
 }
 
-function tagList(project, role, detail = false) {
+function tagList(project, role, detail = false, credits = []) {
   const stack = project.stack || projectArt.get(project.id)?.stack || [];
   const tags = role === 'development' ? [...stack, ...project.tags] : [...project.tags.slice(0, 3), ...stack, ...project.tags];
-  return `<ul class="${detail ? 'tech-stack' : 'project-card__tags'}">${[...new Set(tags)].slice(0, detail ? 8 : 4)
+  const mentioned = credits.flatMap(row => row.entries.map(entry => entry.text));
+  const visible = [...new Set(tags)].filter(tag => !mentioned.some(text => text.includes(tag)));
+  if (!visible.length) return '';
+  return `<ul class="${detail ? 'tech-stack' : 'project-card__tags'}">${visible.slice(0, detail ? 8 : 4)
     .map(t => '<li>' + escapeHTML(t) + '</li>').join('')}</ul>`;
 }
 
@@ -100,6 +103,15 @@ function renderSection(section, index, project, role) {
   </section>`;
 }
 
+function renderCredits(rows, route, role) {
+  if (!rows.length) return '';
+  return `<dl class="project-credits" aria-label="项目分工与技术来源">${rows.map(({ label, entries }) =>
+    `<div><dt>${escapeHTML(label)}</dt><dd>${entries.map(({ text, chapter, index }) => chapter
+      ? `<a href="${routeLink(route, role, chapter, text)}" data-entry="${index}">${escapeHTML(text)}</a>`
+      : `<span>${escapeHTML(text)}</span>`).join('')}</dd></div>`
+  ).join('')}</dl>`;
+}
+
 function renderDetail(project, role, list) {
   const container = document.querySelector('.project-case');
   const links = projectArt.get(project.id)?.links || [];
@@ -107,6 +119,7 @@ function renderDetail(project, role, list) {
   const { question, sections } = buildStory(project, role);
   const subtitle = question || project.subtitle;
   const route = 'project-' + project.id;
+  const credits = projectCredits({ ...project, sections, stack: project.stack || projectArt.get(project.id)?.stack }, role);
   const next = list[(list.indexOf(project) + 1) % list.length];
   container.innerHTML = `
     <section class="work-card detail-card">
@@ -115,9 +128,10 @@ function renderDetail(project, role, list) {
         <div class="work-index">${[status, date].filter(Boolean).map(escapeHTML).join(' · ')}</div>
         <h1>${escapeHTML(project.name)}</h1>
         ${subtitle ? '<p class="project-subtitle">' + escapeHTML(subtitle) + '</p>' : ''}
+        ${renderCredits(credits, route, role)}
         <p class="work-summary">${escapeHTML(project.intro)}</p>
         ${emphasis(project, true)}
-        ${tagList(project, role, true)}
+        ${tagList(project, role, true, credits)}
         <div class="project-actions">${links.map(([label, url], i) =>
           `<a class="project-link ${i ? 'secondary' : ''}" href="${url}" ${url.startsWith('https:') ? 'target="_blank" rel="noopener noreferrer"' : ''}>${label} ↗</a>`
         ).join('')}</div>

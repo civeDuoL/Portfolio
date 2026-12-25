@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 import { planUpdates, parseReport, rankingChanges } from './projects.mjs';
 import ranking from '../perspectives.js';
 import story from '../project-story.js';
+import credits from '../project-credits.js';
 
 const { recommendations } = ranking;
 const { buildStory } = story;
+const { projectCredits } = credits;
 const sample = `# 临时项目｜本地示例
 阶段：原型
 ## 项目简介
@@ -196,6 +198,70 @@ test('全部已发布视角复用来源内容、表格和章节地址，调整�
     }
   }
   assert.equal(JSON.stringify(projects), before);
+});
+
+test('独立完成的工作与所用技术分开，按岗位定位到重排后的原文和测量表', () => {
+  // Scheduled updates may replace these examples or add an explicit contribution section.
+  const projects = [
+    parseReport('amt.md', sample + '\n## 本期进展\n训练两个短窗单向 GRU 模型。\n接入预训练的 RTT。\n在 MAESTRO 的验证曲上进行配对评估。'),
+    parseReport('MusicSearch.md', sample + '\n## 算法研究\n阅读相关论文。\n设计了对照实验。'),
+    parseReport('Pianote.md', sample + '\n## 本期进展\n- **自由练习** 麦克风采音后，本机 Python 进程用 MatchMaker 将演奏与曲谱对齐。分段循环和单手提示。\n## 验证结果\n| 内容 | 结果 |\n| 跟谱响应 | 中位延迟降至目标值 |')
+  ];
+  const rows = (id, role) => {
+    const p = recommendations(projects, role).find(p => p.id === id);
+    const { sections } = buildStory(p, role);
+    return projectCredits({ ...p, sections }, role);
+  };
+  const [work, tools] = rows('amt', 'algorithm');
+  assert.equal(work.label, '独立完成');
+  assert.match(work.entries[0].text, /GRU/);
+  assert.doesNotMatch(JSON.stringify(work), /RTT|MAESTRO/);
+  assert.deepEqual(tools.entries.map(i => i.text), ['RTT 预训练模型', 'MAESTRO 验证曲']);
+  const [research, sources] = rows('musicsearch', 'algorithm');
+  assert.equal(sources.label, '参考资料');
+  assert.equal(research.entries[0].text, '对照实验设计');
+  assert.doesNotMatch(JSON.stringify(research), /实验结果|原型实现/);
+  assert.equal(rows('pianote', 'product')[0].entries[0].text, '分段练习与单手提示');
+  const perf = rows('pianote', 'algorithm')[0].entries.find(i => i.text === '跟谱延迟优化');
+  assert.equal(perf.chapter, 'results');
+  assert.equal(perf.index, 0);
+  assert.equal(rows('pianote', 'development')[0].entries[0].text, '采音与分析进程对接');
+});
+
+test('新项目、失去依据的旧项目、协作和计划不能自动获得独立完成标注', () => {
+  const rows = (id, body) => {
+    const p = parseReport(id + '.md', '# 示例\n## 项目简介\n检索。\n' + body);
+    return projectCredits(recommendations([p], 'all')[0], 'all');
+  };
+  const text = '训练两个短窗单向 GRU 模型。';
+  assert.deepEqual(rows('New', '## 本期进展\n' + text), []);
+  assert.deepEqual(rows('amt', '## 本期进展\n重新设计了实验。'), []);
+  assert.deepEqual(rows('amt', '## 下一步\n' + text), []);
+  assert.deepEqual(rows('amt', '## 本期进展\n尚未' + text), []);
+  assert.deepEqual(rows('amt', '## 本期进展\n计划' + text), []);
+  assert.deepEqual(rows('amt', '## 本期进展\n团队' + text), []);
+});
+
+test('单份报告显式分工优先，外部贡献不改变推荐岗位、标签、摘要和章节地址', () => {
+  const base = '# 示例\n## 项目简介\n项目示例。\n## 本期进展\n训练两个短窗单向 GRU 模型。';
+  const original = parseReport('amt.md', base);
+  const p = parseReport('amt.md', base + '\n## 项目分工\n- **个人贡献** 撰写评测记录。\n- **协作分工** 同事完成模型训练。\n- **第三方技术** Electron 客户端、数据库、服务端 API。\n## 内部核对资料\n禁止公开');
+  const [view] = recommendations([p], 'all');
+  const { credits, ...rest } = view;
+  assert.deepEqual(rest, recommendations([original], 'all')[0]);
+  assert.deepEqual(projectCredits(view, 'all').map(row => row.label), ['个人贡献', '协作分工', '第三方技术']);
+  assert.doesNotMatch(JSON.stringify(credits), /禁止公开/);
+  const next = parseReport('New.md', sample + '\n## 项目分工\n- **独立完成** 用户访谈。');
+  assert.equal(projectCredits(next, 'product')[0].entries[0].text, '用户访谈。');
+});
+
+test('分工段落丢失、格式错误或包含本机路径时保留已发布版本', () => {
+  const p = parseReport('Demo.md', sample + '\n## 项目分工\n- **个人贡献** 设计交互。');
+  for (const suffix of ['', '\n## 项目分工\n未标注', '\n## 项目分工\n- **个人贡献** C:/internal']) {
+    const result = planUpdates([p], ['Demo_2027-01-01_有更新.md'], () => sample + suffix);
+    assert.equal(result.conflicts.length, 1);
+    assert.deepEqual(result.projects, [p]);
+  }
 });
 
 test('研究问题和方法先于结果，限制与计划可分辨且链接保持兼容', () => {

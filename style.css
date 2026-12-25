@@ -784,6 +784,19 @@ button {
 .project-case .detail-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-block: clamp(32px, 4vw, 56px); }
 .project-case .work-image.contain-image { min-height: 0; }
 .project-case .work-index { letter-spacing: .06em; }
+.project-credits { margin: 20px 0; font-size: 15px; line-height: 1.75; }
+.project-credits > div { display: grid; grid-template-columns: 5em minmax(0, 1fr); gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.project-credits dt { font-weight: 800; color: var(--primary-strong); }
+.project-credits dd { display: flex; flex-wrap: wrap; column-gap: 1.25em; margin: 0; color: var(--ink-soft); }
+.project-credits dd > * { max-width: 100%; }
+.project-credits a::after { content: '↘'; display: inline-block; margin-left: .3em; color: var(--primary-strong); font-size: .85em; }
+.report-body > [tabindex]:focus { outline: 2px solid var(--primary); outline-offset: 5px; border-radius: 6px; }
+.project-credits a { color: var(--ink); font-weight: 650; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
+.project-credits a:is(:hover, :focus-visible) { color: var(--primary-strong); text-decoration-color: currentColor; }
+@media (max-width: 520px) {
+  .project-credits > div { grid-template-columns: 1fr; gap: 3px; }
+  .project-credits dd { font-size: 14px; }
+}
 .detail-emphasis { margin: 18px 0; padding: 13px 18px; border-left: 3px solid var(--primary); background: rgba(102,87,232,.06); border-radius: 0 12px 12px 0; }
 .detail-emphasis strong { display: block; margin-bottom: 4px; color: var(--primary-strong); font-size: 14px; }
 .chapter-links:empty { display: none; }

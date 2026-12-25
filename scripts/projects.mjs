@@ -25,6 +25,7 @@ function plain(s) {
 }
 
 const headings = [
+  [/^项目分工$/, 'credits'],
   [/^(?:可用于个人网站的)?(?:项目简介|作品集简介|网站简介|项目概述|项目介绍|简介)$/, 'intro'],
   [/^(本期进展|本期变化|最新进展|项目进展|主要进展|核心功能|首次收录|\d{4}-\d\d-\d\d(?:\s*[·｜-]\s*(?:首次收录|本期进展|更新|有更新))?)$/, 'progress'],
   [/^(工程改进与验证|验证结果与范围|验证结果|实验结果|实验与评估|测试结果|项目成果|核心成果|性能优化)$/, 'results'],
@@ -64,6 +65,17 @@ export function parseReport(file, raw) {
     const heading = plain(line);
     const kind = headings.find(([match]) => match.test(heading))?.[1];
     if (!kind || /内部|核对|素材|私密|不公开/.test(heading)) continue;
+    // Only named public rows are accepted. Credits are never ranking evidence.
+    if (kind === 'credits') {
+      project.credits ??= [];
+      for (const row of lines.map(s => s.trim()).filter(Boolean)) {
+        const match = row.match(/^[-*+]\s+\*\*(独立完成|个人贡献|协作分工|第三方技术|参考资料)\*\*[：:\s]*(.+)$/);
+        if (!match || !plain(match[2])) throw new Error(file + ' 项目分工请使用带公开标签的列表');
+        project.credits.push({ label: match[1], text: plain(match[2]) });
+      }
+      if (!project.credits.length) throw new Error(file + ' 项目分工为空');
+      continue;
+    }
     let section = { kind, title: kind === 'progress' ? '项目进展' : heading, items: [] };
     const save = () => { if (section.items.length) project.sections.push(section); };
     for (let i = 0; i < lines.length; i++) {
@@ -143,6 +155,7 @@ export function planUpdates(published, files, read, { content = false } = {}) {
       const next = parseReport(file, read(file));
       const old = projects.get(id);
       if (old) {
+        if (old.credits && !next.credits) throw new Error('缺少原有项目分工，请核对');
         const lost = old.sections.filter(s => !next.sections.some(n => n.kind === s.kind));
         if (lost.length) throw new Error('缺少原有章节，请核对 ' + lost.map(s => s.title).join('、'));
         if (isDeepStrictEqual(facts(next), facts(old))) continue;

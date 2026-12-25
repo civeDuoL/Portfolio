@@ -20,10 +20,11 @@ const perspectives = {
   }
 };
 
-function routeLink(route, role, chapter) {
+function routeLink(route, role, chapter, work) {
   const params = new URLSearchParams();
   if (role !== 'all') params.set('focus', role);
   if (chapter) params.set('chapter', chapter);
+  if (work) params.set('work', work);
   return '#/' + route + (params.size ? '?' + params : '');
 }
 
@@ -86,7 +87,7 @@ function routeLink(route, role, chapter) {
     if (card && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
       returnCard = { id: card.dataset.project, role: current.role, y: scrollY, width: innerWidth };
     }
-    const link = event.target.closest('.chapter-links a');
+    const link = event.target.closest('.chapter-links a, .project-credits a');
     if (link && link.hash === location.hash) revealChapter(current.chapter);
     if (event.target.closest('.case-kicker a') && !current.chapter) {
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -114,6 +115,15 @@ function routeLink(route, role, chapter) {
   function revealChapter(chapter) {
     const section = [...document.querySelectorAll('.report-section')].find(s => s.dataset.chapter === chapter);
     if (!section) return;
+    // Resolve by current label, so updated reports never reuse an obsolete row number.
+    const credit = [...document.querySelectorAll('.project-credits a')].find(a => a.hash === location.hash);
+    const entry = credit && section.querySelector('.report-body').children[credit.dataset.entry];
+    if (entry) {
+      if (!entry.hasAttribute('tabindex')) entry.tabIndex = -1;
+      entry.focus({ preventScroll: true });
+      entry.scrollIntoView({ block: 'center', behavior: 'instant' });
+      return;
+    }
     section.focus({ preventScroll: true });
     section.scrollIntoView({ behavior: 'instant' });
   }

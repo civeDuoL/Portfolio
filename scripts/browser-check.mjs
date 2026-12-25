@@ -47,7 +47,33 @@ async function snap(name) {
     writeFileSync(join(dir, name + '.png'), Buffer.from(data, 'base64'));
   }
 }
-const timer = setTimeout(() => chrome.kill(), 100000);
+async function checkCredits() {
+  const count = await evaluate('document.querySelectorAll(".project-credits a").length');
+  for (let i = 0; i < count; i++) {
+    // Pace repeated same-document navigations to avoid browser flood protection.
+    await new Promise(resolve => setTimeout(resolve, 110));
+    await evaluate(`new Promise((resolve, reject) => {
+      const link = document.querySelectorAll('.project-credits a')[${i}];
+      if (link.hash === location.hash) { link.click(); resolve(true); return; }
+      const timer = setTimeout(() => reject(Error('No navigation for ' + link.hash)), 3000);
+      window.addEventListener('hashchange', () => { clearTimeout(timer); resolve(true); }, { once: true });
+      link.click();
+    })`);
+    await act('void 0');
+    assert.ok(await evaluate(`(() => {
+      const a = document.querySelectorAll(".project-credits a")[${i}];
+      const params = new URLSearchParams(location.hash.split('?')[1]);
+      const focused = document.activeElement;
+      const box = focused.getBoundingClientRect();
+      return a.hash === location.hash && params.get('work') === a.textContent &&
+        focused.closest('.report-section')?.dataset.chapter === params.get('chapter') &&
+        focused.parentElement.classList.contains('report-body') &&
+        focused.parentElement.children[a.dataset.entry] === focused && box.top < innerHeight && box.bottom > 0;
+    })()`), 'credit destination ' + await evaluate('location.hash + " / " + document.activeElement.className'));
+  }
+  return count;
+}
+const timer = setTimeout(() => chrome.kill(), 140000);
 try {
   const { targetInfos } = await send('Target.getTargets');
   const page = targetInfos.find(t => t.type === 'page');
@@ -139,11 +165,13 @@ try {
       assert.equal(await evaluate('location.hash'), '#/portfolio?focus=' + direction);
     }
     await act('location.hash="/portfolio"');
+    let creditLinks = 0;
     for (let i = 0; i < count; i++) {
       await act(`document.querySelectorAll(".project-card")[${i}].click()`);
       const full = await evaluate('document.body.scrollWidth');
       assert.ok(full <= await evaluate('document.documentElement.clientWidth'), 'overflow ' + width + ' ' + await evaluate('location.hash'));
       assert.ok(await evaluate('document.querySelector(".project-case h1").innerText'));
+      creditLinks += await checkCredits();
       await act('document.querySelector(".chapter-links a")?.click()');
       if (await evaluate('!!document.querySelector(".chapter-links a")')) {
         assert.equal(await evaluate('document.activeElement.dataset.chapter'), await evaluate('new URLSearchParams(location.hash.split("?")[1]).get("chapter")'));
@@ -175,6 +203,11 @@ try {
           assert.ok(detail.sections.indexOf('progress') < detail.sections.indexOf('results'));
         }
         if (id === 'musicsearch') assert.ok(!detail.sections.includes('results'));
+        if (id === 'amt' || id === 'pianote' && role === 'product') {
+          await act('window.scrollTo({top:0,behavior:"instant"})');
+          await snap('credits-' + id + width);
+        }
+        creditLinks += await checkCredits();
         if (id === 'pianote' && role === 'product' || id === 'amt' && role === 'algorithm') {
           await act('document.querySelector(".chapter-links a").click()');
           assert.equal(await evaluate('document.querySelector(".chapter-links [aria-current]").dataset.target'), detail.sections[0]);
@@ -183,7 +216,8 @@ try {
         combinations++;
       }
     }
-    console.log('passed', width, combinations, 'project views');
+    assert.ok(creditLinks > 0);
+    console.log('passed', width, combinations, 'project views,', creditLinks, 'credit links');
   }
   await act('location.hash="/project-rizhi?focus=algorithm&chapter=development"');
   assert.equal(await evaluate('location.hash'), '#/project-rizhi?chapter=development');
