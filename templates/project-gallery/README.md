@@ -2,7 +2,7 @@
 
 这个项目中，所有作品展示区如果需要多张图片切换，统一使用 `project-gallery` 组件。
 
-如果需要在新的作品展示区使用轮播，可以直接复制同目录下的 `snippet.html`，再替换图片路径和 `alt` 文案。
+网站详情页在 `project-gallery.js` 的 `projectGalleries` 登记素材，由脚本统一生成图注、箭头和圆点。在独立页面复用时，可复制同目录下的 `snippet.html`，再替换图片路径和 `alt` 文案。
 
 ## 使用规则
 

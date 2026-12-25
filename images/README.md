@@ -6,9 +6,10 @@
 - `common/profile.svg`：关于我页面头像
 - `common/qrcode.svg`：关于我页面微信二维码
 - `bbhf/`：幸福肥拜拜项目图
-- `rizhi/`：日织项目图
+- `rizhi/v1.4.0/`：日织 Windows 发布版本示例，旧版图片已停止引用
+- `pianote/`、`scoretandem/`、`mir-agent/`：桌面预览版、跟练工具和检索助手的运行画面
 - `audio-project-01/`、`audio-project-02/`：音频技术科研项目图
 - `game-project-02/`：游戏设计开发项目占位图
 - `music-project-01/`、`music-project-02/`：音乐制作项目图
 
-后续新增项目时，请直接以项目名建立目录；若项目暂未命名，可先使用稳定的项目标识。也可使用 PNG、JPG 或 WebP，若文件名或扩展名改变，需要同步修改对应 HTML 中的图片路径。
+新增项目时使用项目名或稳定标识建立目录。可使用 PNG、JPG 或 WebP。项目图库的路径、版本与图注在 `project-gallery.js` 中维护。

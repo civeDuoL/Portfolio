@@ -46,6 +46,29 @@ function metadata(header) {
   };
 }
 
+// A single progress report can include experiments that did not ship.
+// Keep only reviewed release entries, including the release date, for mixed reports.
+function releasedRizhi(project) {
+  const release = project.status.match(/^Windows v[\d.]+ 已发布/)?.[0];
+  const draft = /开发中|开发版|开发分支|尚未发布|未随.{0,8}发布|伙伴|对话助手|聊天|模拟模型/;
+  if (!draft.test(JSON.stringify(project))) return;
+  if (!release) throw new Error('请核对日织已发布版本与公开范围');
+  const reviewed = {
+    progress: ['2026-12-23 · Windows v1.4.0'],
+    product: ['计划临时有变', '回顾时间分配'],
+    development: ['离线语音', '存储与恢复']
+  };
+  if (release !== 'Windows v1.4.0 已发布') throw new Error('请核对日织新版公开条目和截图');
+  project.status = release;
+  project.date = reviewed.progress[0].slice(0, 10);
+  project.sections = project.sections.map(section => ({
+    ...section, items: section.items.filter(item => reviewed[section.kind]?.includes(item.title))
+  })).filter(section => section.items.length);
+  if (!project.sections.some(s => s.kind === 'progress') || draft.test(JSON.stringify(project))) {
+    throw new Error('请核对日织公开条目是否与发布版本一致');
+  }
+}
+
 export function parseReport(file, raw) {
   const id = projectId(file);
   const source = raw.replace(/\r/g, '').replace(/<!--[\s\S]*?(?:-->|$)/g, '')
@@ -110,6 +133,7 @@ export function parseReport(file, raw) {
     save();
   }
   if (!project.intro) throw new Error(file + ' 缺少公开的「项目简介」章节');
+  if (id === 'rizhi') releasedRizhi(project);
   if (/[a-z]:[\\/]|\/(?:home|Users)\/|\.md\b|\.git\b|(?:密钥|密码|token)\s*[:=：]|[a-f0-9]{40,}/i.test(JSON.stringify(project))) {
     throw new Error(file + ' 公开章节可能有内部路径或敏感信息，请检查');
   }

@@ -22,10 +22,10 @@ const signals = {
   ],
   product: [
     ['需求分析', /用户需求|需求拆解|用户调研|访谈|使用场景|真实需求|查找目标/, 4],
-    ['交互设计', /点击|交互|切换|筛选|追问|再次确认/, 3],
+    ['交互设计', /点击|交互|切换|筛选|追问|再次确认|确认前能看到/, 3],
     ['练习反馈', /练习报告|重练|起音偏差/, 5],
-    ['流程设计', /练习流程|每日任务|复盘|练习前|离线跟练|工作流/, 4],
-    ['体验优化', /减少重复|复用|试听|循环|推荐|提醒/, 3],
+    ['流程设计', /练习流程|每日任务|复盘|练习前|离线跟练|工作流|逐项核对再保存/, 4],
+    ['体验优化', /减少重复|复用|试听|循环|推荐|提醒|撤销/, 3],
     ['产品验证', /用户测试|可用性测试|用户反馈|试用反馈/, 3],
     ['实验设计', /设计了?对照实验|设计了?用户测试|实验方案设计/, 3],
     ['功能原型', /功能原型|交互原型|可用原型/, 3],
@@ -117,7 +117,7 @@ const anchors = {
   amt: { all: /各自选定的阈值/, algorithm: /各自选定的阈值/, development: /流式评估/ },
   'mir-agent': { product: /同一篇内/, development: /本地快照/ },
   musicsearch: { all: /在相同时间/, product: /用户听完/, algorithm: /在相同时间/ },
-  rizhi: { all: /安装程序/, product: /批量创建/, development: /解析表格/ },
+  rizhi: { all: /语音一次录入|安装程序/, product: /时间冲突|批量创建/, development: /转写在本机|解析表格/ },
   bbhf: { all: /云函数/, product: /共同运动/, development: /云函数/ }
 };
 
@@ -181,4 +181,57 @@ function recommendations(projects, role) {
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
 }
 
-if (typeof module !== 'undefined') module.exports = { recommendations };
+// Pair-specific distinctions take precedence over automatic matches.
+// Only explicitly confirmed integrations may use the dependency type.
+const projectRelations = [
+  { ids: ['pianote', 'amt'], type: '主题相关',
+    reason: '同样面向钢琴演奏分析，Pianote 研究有谱先验的 SIT，低延迟钢琴自动转录研究无谱参照的 AMT。' },
+  { ids: ['pianote', 'pocket-practice'], type: '主题相关', technicalRoles: ['algorithm', 'development'],
+    reason: '练习同一段难点时，Pianote 让谱面跟随演奏，ScoreTandem 让演奏者跟着分声部伴奏练习。',
+    algorithm: '都需要同步音频与谱面。Pianote 实时定位演奏进度，ScoreTandem 根据录音生成跟练谱面。',
+    development: '两者都在本机处理音频。可以对照实时采音与上传后分窗处理的实现。' },
+  { ids: ['mir-agent', 'musicsearch'], type: '主题相关',
+    reason: '同样从模糊描述出发，一个检索论文并定位原文，另一个研究怎样找到目标录音。' },
+  { ids: ['rizhi', 'bbhf'], type: '主题相关', technicalRoles: ['development'],
+    reason: '对照个人日程与共同运动打卡，看看记录任务时哪些步骤可以简化。',
+    development: '同样要保存日常记录，可以对照桌面端的本地文件与小程序的云数据库。' }
+];
+
+const sharedMethods = [
+  ['谱面对齐', /谱面对齐|MatchMaker|曲谱特征对齐/],
+  ['声部分离', /声部分离|分轨|目标声部/],
+  ['混合检索', /混合检索|向量排名/],
+  ['起音识别', /起音识别|识别音高和起音|MIDI 起音事件/],
+  ['离线语音', /离线语音|本地语音模型/],
+  ['音频分窗处理', /重叠时间窗|音频分窗/]
+];
+
+function relationMethods(project) {
+  const items = project.sections.filter(s => s.kind !== 'limits').flatMap(s => s.items.filter(hasEvidence));
+  const text = evidenceText([project.intro, ...items.map(itemText)].join('\n'));
+  return sharedMethods.filter(([, pattern]) => pattern.test(text)).map(([name]) => name);
+}
+
+function relatedProjects(project, role, list, relations = projectRelations) {
+  const methods = relationMethods(project);
+  const matches = new Map();
+  for (const candidate of list) {
+    if (candidate.id === project.id || matches.has(candidate.id)) continue;
+    if (role !== 'all' && !candidate.roles.includes(role)) continue;
+    const pairs = relations.filter(r => r.ids.includes(project.id) && r.ids.includes(candidate.id));
+    const pair = pairs.find(r => r.type === '已核实依赖') || pairs[0];
+    if (pair) {
+      const technical = pair.type === '主题相关' && pair.technicalRoles?.includes(role);
+      matches.set(candidate.id, { candidate, type: technical ? '技术相关' : pair.type, reason: pair[role] || pair.reason });
+    } else if (role !== 'product' && methods.length) {
+      const common = relationMethods(candidate).find(name => methods.includes(name));
+      if (common) matches.set(candidate.id, { candidate, type: '技术相关', reason: '两个项目都涉及' + common + '，可以对照各自的处理方法。' });
+    }
+  }
+  // Stable sort keeps the current perspective's ranking for ties.
+  const priority = ['已核实依赖', role === 'all' || role === 'product' ? '主题相关' : '技术相关'];
+  const weight = item => priority.indexOf(item.type) < 0 ? priority.length : priority.indexOf(item.type);
+  return [...matches.values()].sort((a, b) => weight(a) - weight(b)).slice(0, 2);
+}
+
+if (typeof module !== 'undefined') module.exports = { recommendations, relatedProjects };

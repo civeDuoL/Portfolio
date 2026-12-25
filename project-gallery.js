@@ -1,3 +1,67 @@
+// Only reviewed public assets belong here. Never publish files from reports automatically.
+const projectGalleries = new Map([
+	['rizhi', {
+		folder: 'rizhi/v1.4.0', note: 'Windows v1.4.0 · 测试环境示例数据', thumbnail: 'tasks.png',
+		slides: [
+			['tasks.png', '在一天的时间线上查看任务、时长和完成状态'],
+			['voice-tasks.png', '将一句话拆成三项任务，保存前逐项确认'],
+			['move.png', '预览改期对后续任务的影响，检查时间冲突'],
+			['writing.png', '在当天的安排之外，写下生活记录'],
+			['insights.png', '按类别对比计划时长和实际用时']
+		]
+	}],
+	['pianote', {
+		folder: 'pianote', note: '桌面预览版 · Unity 运行画面',
+		slides: [
+			['MainMenu.png', '从主菜单进入练习、曲谱制作或钢琴档案'],
+			['SongList.png', '浏览曲库，筛选曲目并选择演奏模式'],
+			['Settings.png', '调整分辨率、音量和界面语言']
+		]
+	}],
+	['pocket-practice', {
+		folder: 'scoretandem', note: '示例曲目 · Midnight Pocket',
+		slides: [
+			['piano.png', '对照五线谱和钢琴瀑布流，定位需要重练的小节'],
+			['guitar.png', '用吉他六线谱查看弦位、品位和时值'],
+			['drums.png', '跟随下落的鼓点，辨认各个鼓件的击打时机'],
+			['player.png', '切换原曲、伴奏与单独声部，调整练习速度']
+		]
+	}],
+	['mir-agent', {
+		folder: 'mir-agent', note: '本地检索 · 使用作品集介绍作为示例资料',
+		slides: [
+			['report.png', '从问题查看候选检索词、匹配段落和 PDF 页码'],
+			['catalog.png', '在文献库中按关键词查找资料，预览首次匹配的页面']
+		]
+	}],
+	['bbhf', {
+		folder: 'bbhf', note: '微信小程序 DEMO', thumbnail: 'bbhf-01.svg',
+		slides: [
+			['bbhf-02.svg', '查看今日状态、连续打卡天数和个人目标'],
+			['bbhf-03.svg', '为运动小组设置周期挑战和共同目标'],
+			['bbhf-04.svg', '在个人页管理资料、运动小组和打卡历史'],
+			['bbhf-01.svg', '小程序图标 · 两个人一起完成运动目标']
+		]
+	}]
+]);
+
+function galleryMarkup(project, gallery) {
+	const { folder, slides, note } = gallery;
+	return `<div class="work-image project-gallery showcase-gallery gallery-${escapeHTML(project.id)}" data-project-gallery>
+		<div class="gallery-viewport"><div class="project-gallery__track">
+			${slides.map(([file, caption]) => `<figure class="project-gallery__slide" data-caption="${escapeHTML(caption)}">
+				<img src="images/${folder}/${file}" alt="${escapeHTML(project.name + ' · ' + caption)}" draggable="false" decoding="async">
+			</figure>`).join('')}
+		</div></div>
+		<div class="gallery-copy"><small>${escapeHTML(note)}</small><p class="project-gallery__caption" aria-live="polite"></p></div>
+		<div class="gallery-controls">
+			<button class="project-gallery__arrow project-gallery__arrow--prev" type="button" aria-label="查看上一张图片">‹</button>
+			<div class="project-gallery__dots">${slides.map(() => '<span class="project-gallery__dot"></span>').join('')}</div>
+			<button class="project-gallery__arrow project-gallery__arrow--next" type="button" aria-label="查看下一张图片">›</button>
+		</div>
+	</div>`;
+}
+
 function initGallery(gallery) {
 	const track = gallery.querySelector('.project-gallery__track');
 	const slides = Array.from(gallery.querySelectorAll('.project-gallery__slide'));
@@ -13,7 +77,7 @@ function initGallery(gallery) {
 	expand.className = 'gallery-expand';
 	expand.textContent = '放大查看';
 	expand.setAttribute('aria-haspopup', 'dialog');
-	gallery.append(expand);
+	(gallery.querySelector('.gallery-controls') || gallery).append(expand);
 	const viewer = document.createElement('dialog');
 	viewer.className = 'gallery-viewer';
 	viewer.setAttribute('aria-label', '项目截图');
@@ -44,8 +108,9 @@ function initGallery(gallery) {
 		const slide = slides[currentIndex].querySelector('img');
 		image.src = slide.src;
 		image.alt = slide.alt;
-		viewer.querySelector('p').textContent = (currentIndex + 1) + ' / ' + slides.length + ' · ' +
-			(slides[currentIndex].dataset.caption || slide.alt);
+		viewer.querySelector('p').textContent = [(currentIndex + 1) + ' / ' + slides.length,
+			gallery.querySelector('.gallery-copy small')?.textContent, slides[currentIndex].dataset.caption || slide.alt]
+			.filter(Boolean).join(' · ');
 		setSize(false);
 		const focused = document.activeElement;
 		previousButton.disabled = currentIndex === 0;

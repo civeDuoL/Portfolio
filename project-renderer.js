@@ -1,14 +1,13 @@
 const projectArt = new Map([
-  ['pianote', { stack: ['Unity / C#', 'Python', 'MatchMaker', 'online_amt'] }],
+  ['pianote', { stack: ['Unity / C#', 'Python', 'MatchMaker', 'SIT · 有谱先验'] }],
   ['pocket-practice', { label: 'LOCAL AUDIO PRACTICE', stack: ['Python', 'FFmpeg', 'JavaScript / Canvas', 'SQLite', 'ONNX'] }],
-  ['amt', { label: 'PIANO TRANSCRIPTION', cover: 'Online AMT', stack: ['GRU', 'RTT', 'MAESTRO'],
-    links: [['相关应用 · Pianote', '#/project-pianote']] }],
+  ['amt', { label: 'PIANO TRANSCRIPTION', cover: 'Online AMT', stack: ['GRU', 'RTT', 'MAESTRO', 'AMT · 无谱参照'] }],
   ['mir-agent', { label: 'LITERATURE SEARCH', stack: ['多语言 E5', 'PDF', 'MySQL'],
     links: [['项目源码', 'https://github.com/civeDuoL/MIR-Agent']] }],
   ['musicsearch', { label: 'MUSIC RETRIEVAL', stack: ['音乐检索', '哼唱搜歌'] }],
-  ['rizhi', { image: 'images/rizhi/任务页.svg', stack: ['Electron', 'JavaScript', 'Tesseract.js', 'SheetJS'],
+  ['rizhi', { stack: ['Electron', 'JavaScript', 'Tesseract.js', 'SheetJS'],
     links: [['体验网页版', 'https://rizhi-7jb.pages.dev/'], ['网页版源码', 'https://github.com/civeDuoL/RiZhi-Website'], ['Windows 源码', 'https://github.com/civeDuoL/RiZhi-Windows']] }],
-  ['bbhf', { image: 'images/bbhf/bbhf-01.svg', stack: ['JavaScript', 'CloudBase', '云函数', '云数据库'],
+  ['bbhf', { stack: ['JavaScript', 'CloudBase', '云函数', '云数据库'],
     links: [['查看 DEMO 源码', 'https://github.com/LouDev1c/ByeByeHappinessFat']] }]
 ]);
 
@@ -20,9 +19,10 @@ function cover(project, detail = false) {
   const { id, name, subtitle } = project;
   const art = projectArt.get(id) || {};
   const base = detail ? 'work-image' : 'project-thumb';
-  if (art.image) {
-    if (detail) return document.getElementById('gallery-' + id).innerHTML;
-    return '<div class="project-thumb"><img alt="" loading="lazy" decoding="async" src="' + art.image + '"></div>';
+  const gallery = projectGalleries.get(id);
+  if (gallery && detail) return galleryMarkup(project, gallery);
+  if (gallery?.thumbnail) {
+    return `<div class="project-thumb"><img alt="" loading="lazy" decoding="async" src="images/${gallery.folder}/${gallery.thumbnail}"></div>`;
   }
   if (id === 'pianote') {
     return `<div class="${base} pianote-cover pianote-cover--${detail ? 'hero' : 'card'}" aria-hidden="true">
@@ -133,6 +133,27 @@ function renderCredits(rows, route, role) {
   ).join('')}</dl>`;
 }
 
+function projectNavigation(project, role, list) {
+  const next = list[(list.indexOf(project) + 1) % list.length];
+  const related = relatedProjects(project, role, list);
+  const showNext = next && next.id !== project.id && !related.some(r => r.candidate.id === next.id);
+  return `${related.length ? `<nav class="related-projects" aria-label="相关项目">
+      <h2>相关项目</h2>
+      <div>${related.map(({ candidate, type, reason }) => {
+        const follows = next.id === candidate.id;
+        return `<a class="related-link${follows ? ' next-project' : ''}" href="${routeLink('project-' + candidate.id, role)}">
+          <small>${escapeHTML(type)}${follows ? ' · 下一个项目' : ''}</small>
+          <strong>${escapeHTML(candidate.name)} →</strong>
+          <span>${escapeHTML(reason)}</span>
+        </a>`;
+      }).join('')}</div>
+    </nav>` : ''}
+    <nav class="project-footer" aria-label="继续浏览">
+      <a class="back-button" href="${routeLink('portfolio', role)}">← 项目列表</a>
+      ${showNext ? `<a class="next-project" href="${routeLink('project-' + next.id, role)}"><small>下一个项目</small>${escapeHTML(next.name)} →</a>` : ''}
+    </nav>`;
+}
+
 function renderDetail(project, role, list) {
   const container = document.querySelector('.project-case');
   const links = [...(projectArt.get(project.id)?.links || [])];
@@ -144,12 +165,11 @@ function renderDetail(project, role, list) {
     links.push(['试听跟练示例', routeLink(route, role, 'progress')]);
   }
   const credits = projectCredits({ ...project, sections, stack: project.stack || projectArt.get(project.id)?.stack }, role);
-  const next = list[(list.indexOf(project) + 1) % list.length];
   container.innerHTML = `
     <section class="work-card detail-card">
       ${cover(project, true)}
       <div class="work-info">
-        <div class="work-index">${[status, date].filter(Boolean).map(escapeHTML).join(' · ')}</div>
+        <div class="work-index">${[status && escapeHTML(status), date && `<time>${escapeHTML(date)}</time>`].filter(Boolean).join(' · ')}</div>
         <h1>${escapeHTML(project.name)}</h1>
         ${subtitle ? '<p class="project-subtitle">' + escapeHTML(subtitle) + '</p>' : ''}
         ${renderCredits(credits, route, role)}
@@ -165,10 +185,7 @@ function renderDetail(project, role, list) {
       `<a data-target="${s.chapter}" href="${routeLink(route, role, s.chapter)}" aria-label="${escapeHTML(s.label + ' · ' + s.heading)}"><span>${String(i + 1).padStart(2, '0')}</span> ${escapeHTML(s.label)}</a>`
     ).join('')}</nav>
     ${sections.map((section, i) => renderSection(section, i, project, role)).join('')}
-    <nav class="project-footer" aria-label="继续浏览">
-      <a class="back-button" href="${routeLink('portfolio', role)}">← 项目列表</a>
-      ${next === project ? '' : `<a class="next-project" href="${routeLink('project-' + next.id, role)}"><small>下一个项目</small>${escapeHTML(next.name)} →</a>`}
-    </nav>`;
+    ${projectNavigation(project, role, list)}`;
   container.querySelectorAll('[data-project-gallery]').forEach(initGallery);
   container.querySelectorAll('[data-comparison]').forEach(initComparison);
   container.querySelectorAll('[data-practice]').forEach(initPracticeDemo);

@@ -110,11 +110,11 @@ const caseGuides = new Map([
   }],
   ['rizhi', {
     questions: {
-      product: '怎样把一天的计划、提醒和复盘连起来？',
-      development: '怎样把不同格式的记录导入本地，并方便后续迁移？'
+      product: '临时改期时，怎样看清当天还有哪些安排会受影响？',
+      development: '怎样在本机处理语音、保存记录并按日期恢复数据？'
     },
     chapters: {
-      all: { product: '计划、提醒与记录', development: '桌面客户端与本地数据' },
+      all: { product: '调整计划与回顾时间分配', development: '桌面客户端与本地数据' },
       product: { product: '从安排今天到回顾今天', development: '这些操作背后的技术实现' },
       development: { development: '从桌面客户端到本地存储', product: '数据能力支持哪些日常操作？' }
     },

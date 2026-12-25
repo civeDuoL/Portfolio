@@ -8,7 +8,7 @@ import credits from '../project-credits.js';
 import cards from '../project-cards.js';
 import charts from '../project-charts.js';
 
-const { recommendations } = ranking;
+const { recommendations, relatedProjects } = ranking;
 const { buildStory } = story;
 const { projectCredits } = credits;
 const { cardContent } = cards;
@@ -30,6 +30,63 @@ const sample = `# 临时项目｜本地示例
 <!-- 隐藏注释 -->
 `;
 const empty = parseReport('Other.md', '# Other\n## 项目简介\n一份简单的项目说明。');
+
+test('日织混合报告只收录核实的发布条目，排除无版本标注的开发测试', () => {
+  const report = `# 日织
+阶段：Windows v1.4.0 已发布，助手开发中
+## 项目简介
+本地日程管理。
+## 项目进展
+- **2026-12-23 · Windows v1.4.0** 支持语音录入。
+- **助手开发版** 测试功能。
+## 工程实现
+- **离线语音** 本地转写。
+- **实验** 仅供演示。
+## 验证结果
+- **桌面回归** 内测结果。
+## 下一步
+尚未发布。`;
+  const p = parseReport('日织.md', report);
+  assert.equal(p.date, '2026-12-23');
+  assert.equal(p.status, 'Windows v1.4.0 已发布');
+  assert.deepEqual(p.sections.map(s => s.kind), ['progress','development']);
+  assert.doesNotMatch(JSON.stringify(p), /内测|助手|实验|尚未|演示/);
+  assert.throws(() => parseReport('日织.md', report.replaceAll('1.4.0','1.5.0')), /核对/);
+  assert.throws(() => parseReport('日织.md', report.replace('本地日程管理','开发版功能')), /核对/);
+  assert.equal(parseReport('日织.md', sample.replace('原型', 'Windows v1.5.0 已发布')).status, 'Windows v1.5.0 已发布');
+});
+
+test('有谱先验与无谱参照只按方向关联，不生成项目依赖或跨岗位入口', () => {
+  const list = recommendations(['Pianote', '低延迟钢琴自动转录', '日织'].map(name =>
+    parseReport(name + '.md', sample + '\n## 算法研究\n完成起音识别的模型训练。')), 'all');
+  const piano = list.find(p => p.id === 'pianote');
+  const [related] = relatedProjects(piano, 'algorithm', list);
+  assert.equal(related.candidate.id, 'amt');
+  assert.equal(related.type, '主题相关');
+  assert.match(related.reason, /有谱先验.*SIT.*无谱参照.*AMT/);
+  assert.deepEqual(relatedProjects(piano, 'product', list), []);
+});
+
+test('新项目按共同技术匹配，排除计划、无关内容、自己与重复目标', () => {
+  const views = recommendations(['A', 'B', 'C', 'D'].map(name =>
+    parseReport(name + '.md', sample + '\n## 算法研究\n使用混合检索。')), 'all');
+  const [a, b] = views;
+  const [planned] = recommendations([parseReport('Plan.md', sample + '\n## 工程实现\n计划加入混合检索。')], 'all');
+  assert.deepEqual(relatedProjects(a, 'all', [a, planned]), []);
+  const matches = relatedProjects(a, 'all', [b, ...views]);
+  assert.deepEqual(matches.map(r => r.candidate.id), ['b', 'c']);
+  assert.ok(matches.every(r => r.type === '技术相关' && r.reason.includes('混合检索')));
+});
+
+test('只有人工核实的依赖优先于一般关联，同一目标只出现一次', () => {
+  const list = recommendations(['A','B','C'].map(name => parseReport(name + '.md', sample)), 'all');
+  const pairs = [
+    { ids: ['a','b'], type: '主题相关', reason: '共同主题' },
+    { ids: ['a','c'], type: '主题相关', reason: '共同主题' },
+    { ids: ['a','c'], type: '已核实依赖', reason: 'A 引用了 C。' }
+  ];
+  assert.deepEqual(relatedProjects(list[0], 'all', list, pairs).map(r => r.reason), ['A 引用了 C。','共同主题']);
+});
 
 test('自动发现新项目，文件名换日期时保持链接，更新后重排', () => {
   const file = '新项目_2026-12-19_有更新.md';

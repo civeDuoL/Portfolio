@@ -132,22 +132,34 @@ async function checkShowcase(width) {
   await snap('practice' + width);
   await act('location.hash="/portfolio"');
   assert.ok(await evaluate('Array.from(document.querySelectorAll("[data-practice] :is(audio,video)")).every(m=>m.paused)'));
-  for (const id of ['rizhi','bbhf']) {
+  for (const [id, count] of Object.entries({rizhi:5, bbhf:4, pianote:3, 'pocket-practice':4, 'mir-agent':2})) {
     await act(`location.hash="/project-${id}"`);
+    assert.equal(await evaluate(`Promise.all([...document.querySelectorAll('.project-gallery__slide img')].map(async img => {
+      await img.decode();
+      const viewport = img.closest('.gallery-viewport');
+      return !!img.alt && img.naturalWidth > 0 && img.width === viewport.clientWidth && img.height === viewport.clientHeight;
+    })).then(results => results.filter(Boolean).length)`), count, id + ' images at ' + width);
+    if (id === 'rizhi') assert.ok(await evaluate('document.querySelector(".project-gallery img").src.includes("/v1.4.0/tasks.png")'));
+    assert.ok(await evaluate('document.querySelector(".gallery-controls").offsetHeight < 80'), 'gallery controls wrap at ' + width);
+    await snap('gallery-' + id + width);
     await act('document.querySelector(".project-gallery__arrow--next").click();document.querySelector(".gallery-expand").click()');
     assert.ok(await evaluate('document.querySelector(".gallery-viewer").open'));
     await evaluate('document.querySelector(".gallery-viewer img").decode().then(()=>true)');
     await snap('viewer-' + id + width);
     await send('Input.dispatchKeyEvent', {type:'keyDown',key:'ArrowRight',code:'ArrowRight'});
-    assert.equal(await evaluate('document.querySelectorAll(".project-gallery__dot")[2].getAttribute("aria-current")'), 'true');
+    assert.equal(await evaluate(`document.querySelectorAll(".project-gallery__dot")[${2 % count}].getAttribute("aria-current")`), 'true');
     await act('document.querySelector("[data-zoom]").click()');
     assert.ok(await evaluate('document.querySelector(".gallery-viewer img").classList.contains("natural")'));
     await act('document.querySelector(".gallery-viewer [data-close]").click()');
     assert.ok(await evaluate('!document.querySelector(".gallery-viewer").open'));
+    if (id === 'pianote') {
+      await act('document.querySelector(".related-projects").scrollIntoView({block:"center",behavior:"instant"})');
+      await snap('related-' + width);
+    }
   }
   console.log('showcase passed', width);
 }
-const timer = setTimeout(() => chrome.kill(), 160000);
+const timer = setTimeout(() => chrome.kill(), 220000);
 try {
   const { targetInfos } = await send('Target.getTargets');
   const page = targetInfos.find(t => t.type === 'page');
@@ -304,11 +316,16 @@ try {
             name: document.querySelector('.project-case h1')?.innerText,
             sections: sections.map(s => s.dataset.chapter),
             headings: sections.map(s => s.querySelector('h2').innerText),
+            destinations: [...document.querySelectorAll('.related-link, .next-project')].map(a => a.hash),
             links: [...document.querySelectorAll('.chapter-links a')].map(a => a.dataset.target),
             fits: document.body.scrollWidth <= document.documentElement.clientWidth
           };
         })()`);
         assert.ok(detail.fits && detail.name, role + '/' + id);
+        assert.equal(new Set(detail.destinations).size, detail.destinations.length);
+        for (const hash of detail.destinations) {
+          assert.ok(ids.some(other => other !== id && hash === '#/project-' + other + '?focus=' + role), hash);
+        }
         assert.deepEqual(detail.sections, detail.links);
         assert.ok(detail.headings.every(Boolean));
         if (id === 'amt' || id === 'pianote') {
@@ -349,6 +366,11 @@ try {
   await act('document.querySelector(".project-card:last-child").click()');
   await evaluate('new Promise(resolve => { window.addEventListener("hashchange", () => resolve(true), { once:true }); history.back(); })');
   assert.equal(await evaluate('scrollY'), y);
+  await act('location.hash="/project-pianote?focus=algorithm&chapter=results"');
+  await act('document.querySelector(".related-link[href*=project-amt]").click()');
+  assert.equal(await evaluate('location.hash'), '#/project-amt?focus=algorithm');
+  await act('document.querySelector(".related-link[href*=project-pianote]").click()');
+  assert.equal(await evaluate('location.hash'), '#/project-pianote?focus=algorithm');
   await act('location.hash="/project-pianote?focus=algorithm&chapter=results"');
   assert.equal(await evaluate('document.activeElement.dataset.chapter'), 'results');
   await snap('results');
