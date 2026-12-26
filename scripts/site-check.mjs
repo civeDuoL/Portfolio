@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import ranking from '../perspectives.js';
-import story from '../project-story.js';
-import credits from '../project-credits.js';
-import renderer from '../project-renderer.js';
-import galleries from '../project-gallery.js';
-import practice from '../practice-demo.js';
+import ranking from '../js/projects/perspectives.js';
+import story from '../js/projects/project-story.js';
+import credits from '../js/projects/project-credits.js';
+import renderer from '../js/projects/project-renderer.js';
+import galleries from '../js/projects/project-gallery.js';
+import practice from '../js/projects/practice-demo.js';
 import { sensitive } from './quality.mjs';
 
 export function validAsset(file, data) {
@@ -104,7 +104,7 @@ export function auditSite(root, projects) {
   const tracked = new Set(execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0'));
   const index = readFileSync(join(root, 'index.html'), 'utf8');
   const { assets, links, issues, images, views } = siteReferences(projects, index);
-  for (const file of ['english.js', 'robots.txt', 'sitemap.xml', 'images/common/share.png']) assets.add(file);
+  for (const file of ['js/i18n/english.js', 'robots.txt', 'sitemap.xml', 'images/common/share.png']) assets.add(file);
   const canonical = index.match(/rel="canonical" href="([^"]+)"/)?.[1];
   if (!canonical || !index.includes('property="og:url" content="' + canonical + '"') ||
       !index.includes('property="og:image" content="' + canonical + 'images/common/share.png"')) {

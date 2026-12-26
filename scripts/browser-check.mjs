@@ -222,8 +222,12 @@ async function checkJobEditor(width) {
   assert.equal(await evaluate('window.copied'), await evaluate('location.hash'));
   assert.ok(await evaluate('location.hash.includes("pick=bbhf&chapter=")'));
   await act('document.querySelector("[data-nav=about]").click()');
-  assert.equal(await evaluate('document.querySelector(".featured-projects a").hash'), '#/project-bbhf?focus=development&pick=bbhf');
+  await checkPersonalPage('about');
+  await act('document.querySelector("[data-nav=home]").click()');
+  await checkPersonalPage('home');
   await act('document.querySelector("[data-nav=portfolio]").click()');
+  assert.equal(await evaluate('location.hash'), hash);
+  assert.equal(await evaluate('document.querySelector(".project-card").dataset.project'), 'bbhf');
   await act('document.querySelector(".job-reset").click()');
   assert.equal(await evaluate('location.hash'), '#/portfolio?focus=development');
   assert.ok(await evaluate('document.querySelector(".job-reset").hidden'));
@@ -233,6 +237,24 @@ async function checkJobEditor(width) {
   assert.equal(await evaluate('location.hash'), '#/portfolio?focus=product');
   console.log('job matching passed', width);
 }
+// Compare visible content, title, print header and fixed project links across all entry paths.
+const personalPages = new Map();
+async function checkPersonalPage(page, en = false) {
+  const key = '#/' + (page === 'about' ? 'about' : '') + (en ? '?lang=en' : '');
+  assert.equal(await evaluate('location.hash'), key);
+  const snapshot = await evaluate(`(() => {
+    const view = document.querySelector('main.is-active');
+    return {
+      title: document.title, print: document.querySelector('.print-heading').textContent,
+      text: view.textContent, selected: !!view.querySelector('[aria-current]'),
+      links: [...view.querySelectorAll('a:not(.primary-action)')].map(a=>a.hash)
+    };
+  })()`);
+  assert.equal(snapshot.selected, false);
+  if (!personalPages.has(key)) personalPages.set(key, snapshot);
+  assert.deepEqual(snapshot, personalPages.get(key));
+}
+
 async function checkQuality() {
   console.log(dir);
   assert.equal(await evaluate('typeof window.portfolioEnglish'), 'undefined');
@@ -257,7 +279,11 @@ async function checkQuality() {
     for (const role of ['all','algorithm','product','development']) {
       const ids = await evaluate(`recommendations(projects, "${role}").map(p=>p.id)`);
       for (const route of ['', 'about', 'portfolio', ...ids.map(id => 'project-' + id)]) {
+        // Legacy links also trigger replaceState. Pace the loop below Chrome's navigation limit.
+        await new Promise(resolve => setTimeout(resolve, 75));
         await act(`location.hash='/${route}?focus=${role}&lang=en'`);
+        if (!route || route === 'about') await checkPersonalPage(route || 'home', true);
+        else assert.equal(await evaluate('location.hash.split("?")[0]'), '#/' + route);
         const content = await evaluate(`(() => {
           const view = document.querySelector('main.is-active');
           const header = document.querySelector('.site-header');
@@ -281,9 +307,11 @@ async function checkQuality() {
   }
   assert.deepEqual([...missing], []);
   await act('location.hash="/portfolio?focus=development&pick=bbhf.pianote&lang=en"');
+  assert.equal(await evaluate('document.querySelector(".project-card").dataset.project'), 'bbhf');
   await act('document.querySelector(".project-card").click()');
   await act('document.querySelector(".project-credits a").click()');
-  assert.ok(await evaluate('location.hash.includes("pick=bbhf.pianote") && !!document.activeElement.closest(".report-body")'));
+  assert.ok(await evaluate('location.hash.includes("pick=bbhf.pianote") && !!document.activeElement.closest(".report-body")'),
+    await evaluate('location.hash + " / " + document.activeElement.className'));
   await act('document.querySelector("#language").click()');
   assert.equal(await evaluate('document.documentElement.lang'), 'zh-CN');
   assert.ok(await evaluate('!!document.activeElement.closest(".report-body")'));
@@ -341,6 +369,8 @@ async function run() {
       assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), 2);
       for (const n of [3,4,2]) {
         await act(`document.querySelector('.column-picker [value="${n}"]').click()`);
+        // Let container queries update the title font after the grid changes width.
+        await evaluate(settle);
         assert.equal(await evaluate('getComputedStyle(document.querySelector(".project-grid")).gridTemplateColumns.split(" ").length'), n);
         assert.ok(await evaluate('document.body.scrollWidth <= document.documentElement.clientWidth'));
         if (process.argv.includes('--screenshots')) {
@@ -400,8 +430,9 @@ async function run() {
       }
       await act('document.querySelector(".back-button").click()');
       assert.equal(await evaluate('document.querySelector(".portfolio-main [aria-current]").dataset.focus'), focus);
-      const top = await evaluate('Array.from(document.querySelectorAll(".project-card"), a => a.hash).slice(0,2)');
+      const top = await evaluate('recommendations(projects,"all").slice(0,2).map(p=>"#/project-"+p.id)');
       await act('document.querySelector("[data-nav=about]").click()');
+      await checkPersonalPage('about');
       if (focus === 'all') {
         assert.equal(await evaluate('document.querySelectorAll(".contact-links a").length'), 0);
         assert.equal(await evaluate('document.querySelectorAll(".contact-links > span").length'), 2);
@@ -434,6 +465,7 @@ async function run() {
       await act('document.querySelector(".featured-projects a").click()');
       assert.equal(await evaluate('location.hash'), top[0]);
       await act('document.querySelector(".brand").click()');
+      await checkPersonalPage('home');
       if (focus === 'algorithm') await snap('home' + width);
       const direction = focus === 'all' ? 'algorithm' : focus;
       await act(`document.querySelector('[data-direction="${direction}"]').click()`);
@@ -536,7 +568,7 @@ async function run() {
   await act('location.hash="/project-pocket-practice?focus=product"');
   assert.equal(await evaluate('document.querySelector(".project-case h1").innerText'), 'ScoreTandem');
   await act('document.querySelector(".brand").click()');
-  assert.equal(await evaluate('location.hash'), '#/?focus=product');
+  await checkPersonalPage('home');
   await act('document.querySelector(".primary-action").click()');
   assert.equal(await evaluate('location.hash'), '#/portfolio?focus=product');
   await act(`document.querySelector('.column-picker [value="4"]').click()`);

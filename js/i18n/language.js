@@ -4,7 +4,7 @@ let dictionary;
 function loadEnglish() {
   return dictionary ??= new Promise(resolve => {
     const script = document.createElement('script');
-    script.src = 'english.js';
+    script.src = 'js/i18n/english.js';
     script.onload = () => resolve(true);
     script.onerror = () => { dictionary = null; resolve(false); };
     document.head.append(script);

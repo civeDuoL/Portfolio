@@ -1,6 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
-import charts from '../project-charts.js';
-import credits from '../project-credits.js';
+import charts from '../js/projects/project-charts.js';
+import credits from '../js/projects/project-credits.js';
 
 // Inspect only material destined for the public site. Never echo matched values.
 const privatePatterns = [

@@ -3,12 +3,13 @@ import { execFileSync } from 'node:child_process';
 import { isDeepStrictEqual } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import ranking from '../perspectives.js';
+import ranking from '../js/projects/perspectives.js';
 import { auditProjects, sensitive, validDay } from './quality.mjs';
 import { auditSite, probeLinks } from './site-check.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const output = join(root, 'projects.generated.js');
+export const dataPath = 'js/data/projects.generated.js';
+const output = join(root, dataPath);
 
 // Only identity and presentation metadata live here. Status, measurements and copy come from reports.
 const aliases = new Map([
@@ -256,8 +257,11 @@ async function build() {
   const files = existsSync(folder) ? readdirSync(folder, { withFileTypes: true })
     .filter(entry => entry.isFile()).map(entry => entry.name) : [];
   // Use the last pushed data, never a draft left by a failed or cancelled publication.
-  const previous = execFileSync('git', ['show', 'origin/main:projects.generated.js'],
-    { cwd: root, encoding: 'utf8', windowsHide: true }).replace(/\r/g, '');
+  const gitOptions = { cwd: root, encoding: 'utf8', windowsHide: true };
+  // Until the directory move reaches origin/main, the published data is at the root.
+  const publishedPath = execFileSync('git', ['ls-tree', '--name-only', 'origin/main', '--', dataPath],
+    gitOptions).trim() || 'projects.generated.js';
+  const previous = execFileSync('git', ['show', 'origin/main:' + publishedPath], gitOptions).replace(/\r/g, '');
   const published = JSON.parse(previous.slice(previous.indexOf('[')).trim().replace(/;$/, ''));
   const plan = planUpdates(published, files, file => readFileSync(join(folder, file), 'utf8'), { content });
   const prefix = '// 由 node scripts/projects.mjs 生成，请修改项目文档。\nconst projects = ';

@@ -1,15 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planUpdates, parseReport, publicationReport, rankingChanges } from './projects.mjs';
+import { dataPath, planUpdates, parseReport, publicationReport, rankingChanges } from './projects.mjs';
 import { auditProjects } from './quality.mjs';
 import { probeLinks, siteReferences, validAsset } from './site-check.mjs';
-import ranking from '../perspectives.js';
-import story from '../project-story.js';
-import credits from '../project-credits.js';
-import cards from '../project-cards.js';
-import charts from '../project-charts.js';
-import matcher from '../job-match.js';
+import ranking from '../js/projects/perspectives.js';
+import story from '../js/projects/project-story.js';
+import credits from '../js/projects/project-credits.js';
+import cards from '../js/projects/project-cards.js';
+import charts from '../js/projects/project-charts.js';
+import matcher from '../js/jobs/job-match.js';
+import routes from '../js/site/routes.js';
 
 const { recommendations, relatedProjects } = ranking;
 const { buildStory } = story;
@@ -38,8 +39,43 @@ const empty = parseReport('Other.md', '# Other\n## 项目简介\n一份简单的
 const today = '2026-12-25';
 const example = { ...empty, date: today, credits: [{ label: '个人贡献', text: '设计界面' }] };
 
+const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+const generated = read(dataPath);
+const publishedProjects = JSON.parse(generated.slice(generated.indexOf('[')).trim().replace(/;$/, ''));
+const resolve = hash => routes.resolveRoute(hash, publishedProjects, recommendations, prioritizeProjects);
+
+test('首页和个人介绍只保留语言，不依赖岗位排序或定制参数', () => {
+  for (const path of ['', 'about']) {
+    const hash = '#/' + path + '?focus=development&pick=bbhf&chapter=progress&work=demo&lang=en';
+    const view = routes.resolveRoute(hash, publishedProjects, assert.fail, assert.fail);
+    assert.deepEqual(view, { page: path || 'home', route: path, english: true });
+    assert.equal(routes.formatRoute(path, view), '#/' + path + '?lang=en');
+    assert.equal(routes.formatRoute(path, {role:'algorithm', order:'amt', chapter:'results'}), '#/' + path);
+  }
+});
+
+test('项目列表保留适用的优先项目，只有详情可以携带贡献和章节定位', () => {
+  const view = resolve('#/portfolio?focus=development&pick=amt.bbhf.bbhf&chapter=progress&lang=en');
+  assert.equal(view.list[0].id, 'bbhf');
+  assert.equal(routes.formatRoute(view.route, view), '#/portfolio?focus=development&pick=bbhf&lang=en');
+  const hash = '#/project-pianote?focus=algorithm&pick=pianote&chapter=results&work=demo&lang=en';
+  const detail = resolve(hash);
+  assert.equal(routes.formatRoute(detail.route, detail), hash);
+});
+
+test('失效岗位回到综合详情，无法识别的项目回到固定首页', () => {
+  const view = resolve('#/project-rizhi?focus=algorithm&pick=amt&chapter=development');
+  assert.equal(routes.formatRoute(view.route, view), '#/project-rizhi?chapter=development');
+  for (const path of ['project-missing', '%zz']) {
+    assert.deepEqual(resolve('#/' + path + '?focus=product'), resolve('#/'));
+  }
+});
+
+test('首页加载生成脚本输出的项目数据', () => {
+  assert.ok(read('index.html').includes(`<script src="${dataPath}"></script>`));
+});
+
 test('正式首页、分享预览、结构化数据和站点地图使用统一公开地址', () => {
-  const read = name => readFileSync(new URL('../' + name, import.meta.url), 'utf8');
   const url = 'https://portfolio-9c6.pages.dev/';
   const html = read('index.html');
   const profile = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
@@ -216,8 +252,7 @@ test('定制链接只识别当前视角中现存的 ID，忽略重复、失效�
 });
 
 test('已发布项目按岗位筛选后再匹配，示例中的关键词不充当技术成果', () => {
-  const generated = readFileSync(new URL('../projects.generated.js', import.meta.url), 'utf8');
-  const projects = JSON.parse(generated.slice(generated.indexOf('[')).trim().replace(/;$/, ''));
+  const projects = publishedProjects;
   const by = (role, text) => matchJob(recommendations(projects, role), jobRequirements(text).skills);
   assert.equal(by('development', '微信小程序、真机调试和云函数').rows[0].project.id, 'bbhf');
   assert.equal(by('algorithm', 'Electron、微信小程序').order, '');
@@ -470,7 +505,6 @@ test('未识别的表格、缺失的测量范围和错误区间只保留原始�
 
 test('既有链接保持兼容，生成文件不包含内部资料', () => {
   assert.equal(parseReport('ScoreTandem_2026-12-18_有更新.md', sample).id, 'pocket-practice');
-  const generated = readFileSync(new URL('../projects.generated.js', import.meta.url), 'utf8');
   assert.doesNotMatch(generated, /内部核对|项目根目录|项目内核对|项目更名|素材建议|\.md\b|进度基线|SHA-256/);
 });
 
@@ -526,8 +560,7 @@ test('新增项目按实际内容进入相关视角，弱关联和无关项目�
 });
 
 test('全部已发布视角复用来源内容、表格和章节地址，调整顺序不改变原报告', () => {
-  const generated = readFileSync(new URL('../projects.generated.js', import.meta.url), 'utf8');
-  const projects = JSON.parse(generated.slice(generated.indexOf('[')).trim().replace(/;$/, ''));
+  const projects = publishedProjects;
   const before = JSON.stringify(projects);
   for (const role of ['all', 'algorithm', 'product', 'development']) {
     for (const view of recommendations(projects, role)) {

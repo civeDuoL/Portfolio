@@ -353,7 +353,7 @@ button {
   letter-spacing: .04em;
 }
 .hero-tags a { display: inline-flex; align-items: center; min-height: 38px; padding-inline: 14px; font-size: 13px; }
-.hero-tags a:is(:hover, :focus-visible, [aria-current]) { color: white; background: var(--primary-strong); }
+.hero-tags a:is(:hover, :focus-visible) { color: white; background: var(--primary-strong); }
 .featured-projects { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .featured-projects a { color: var(--primary-strong); font-weight: 700; overflow-wrap: anywhere; }
 .featured-projects a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -1034,7 +1034,7 @@ html:lang(en) .profile-list > div { grid-template-columns: minmax(0, 8em) minmax
   [data-theme=dark] :is(.project-card:hover,.gallery-controls button:hover,.project-link.secondary:hover) { background: #302f4a; }
   [data-theme=dark] .project-gallery__dot:not(.active) { background: #69667f; }
   [data-theme=dark] .project-card__tags li { background: #373357; color: #dedaff; }
-  [data-theme=dark] :is(.primary-action,.project-link:not(.secondary),.hero-tags a:is(:hover,:focus-visible,[aria-current]),.perspectives [aria-current],.column-picker label:has(:checked),.view-switch button[aria-pressed=true],.demo-tools button[aria-pressed=true],.demo-bars [aria-current],dialog button,.copy-feedback:not(:empty)) { color: #19172b; }
+  [data-theme=dark] :is(.primary-action,.project-link:not(.secondary),.hero-tags a:is(:hover,:focus-visible),.perspectives [aria-current],.column-picker label:has(:checked),.view-switch button[aria-pressed=true],.demo-tools button[aria-pressed=true],.demo-bars [aria-current],dialog button,.copy-feedback:not(:empty)) { color: #19172b; }
   [data-theme=dark] #job-editor, [data-theme=dark] #job-editor header, [data-theme=dark] #job-editor :is(input,select,textarea,blockquote), [data-theme=dark] #job-skills button:not([aria-pressed=true]) { background: var(--surface); }
   [data-theme=dark] #job-skills button[aria-pressed=true] { color: var(--paper); }
   [data-theme=dark] #job-editor #job-missing:not(:empty) { color: #ffc68c; }
